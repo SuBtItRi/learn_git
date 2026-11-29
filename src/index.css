@@ -1,19 +1,19 @@
 :root {
-  --bg0: #eaf3f1;
-  --bg1: #d5e8e3;
-  --ink: #102a28;
-  --ink-soft: #3a4f4c;
-  --brand: #0b3d3a;
-  --brand-deep: #062926;
-  --accent: #1fa97a;
-  --accent-bright: #7cffb2;
-  --warm: #e8a054;
-  --danger: #c45c26;
+  --bg0: #fff0f5;
+  --bg1: #f7d6e4;
+  --ink: #2a1020;
+  --ink-soft: #6b3a52;
+  --brand: #b01056;
+  --brand-deep: #7a0a3a;
+  --accent: #ec4899;
+  --accent-bright: #ffb7d5;
+  --warm: #f59e0b;
+  --danger: #c2410c;
   --ok: #0f7a4c;
-  --surface: rgba(255, 255, 255, 0.72);
-  --surface-solid: #f7fbfa;
-  --line: rgba(11, 61, 58, 0.12);
-  --shadow: 0 18px 50px rgba(6, 41, 38, 0.12);
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-solid: #fff7fa;
+  --line: rgba(176, 16, 86, 0.14);
+  --shadow: 0 18px 50px rgba(122, 10, 58, 0.14);
   --radius: 22px;
   --nav-h: 68px;
   --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
@@ -40,9 +40,9 @@ body {
   margin: 0;
   min-width: 320px;
   background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(124, 255, 178, 0.35), transparent 55%),
-    radial-gradient(900px 500px at 100% 0%, rgba(232, 160, 84, 0.22), transparent 50%),
-    linear-gradient(180deg, var(--bg0), var(--bg1) 55%, #cfe0dc);
+    radial-gradient(1200px 600px at 10% -10%, rgba(255, 183, 213, 0.55), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(244, 114, 182, 0.28), transparent 50%),
+    linear-gradient(180deg, var(--bg0), var(--bg1) 55%, #efc2d6);
   background-attachment: fixed;
 }
 
@@ -116,13 +116,13 @@ button {
   margin: 0 -16px;
   border-radius: 0 0 36px 36px;
   background:
-    linear-gradient(155deg, rgba(11, 61, 58, 0.96), rgba(20, 120, 95, 0.88) 55%, rgba(31, 169, 122, 0.75)),
+    linear-gradient(155deg, rgba(122, 10, 58, 0.96), rgba(190, 24, 93, 0.9) 55%, rgba(236, 72, 153, 0.82)),
     repeating-linear-gradient(
       -18deg,
       transparent,
       transparent 12px,
-      rgba(124, 255, 178, 0.07) 12px,
-      rgba(124, 255, 178, 0.07) 13px
+      rgba(255, 183, 213, 0.1) 12px,
+      rgba(255, 183, 213, 0.1) 13px
     );
   box-shadow: var(--shadow);
   overflow: hidden;
@@ -133,7 +133,7 @@ button {
   content: '';
   position: absolute;
   inset: 16% 14%;
-  border: 1.5px solid rgba(124, 255, 178, 0.4);
+  border: 1.5px solid rgba(255, 183, 213, 0.55);
   border-radius: 28px;
   transform: rotate(-7deg);
   animation: pulse-line 3.2s ease-in-out infinite;
@@ -147,7 +147,7 @@ button {
   right: 12%;
   bottom: 16%;
   border-radius: 28px;
-  background: rgba(124, 255, 178, 0.18);
+  background: rgba(255, 183, 213, 0.28);
   transform: rotate(18deg);
   animation: drift 8s ease-in-out infinite alternate-reverse;
 }
@@ -201,7 +201,7 @@ button {
 
 .btn-primary {
   background: var(--brand);
-  color: #f4fffa;
+  color: #fff7fa;
 }
 
 .btn-primary:hover {
@@ -221,7 +221,7 @@ button {
   border-radius: var(--radius);
   padding: 16px;
   backdrop-filter: blur(14px);
-  box-shadow: 0 10px 30px rgba(6, 41, 38, 0.06);
+  box-shadow: 0 10px 30px rgba(122, 10, 58, 0.07);
 }
 
 .section {
@@ -296,7 +296,7 @@ button {
 .progress-bar {
   height: 6px;
   border-radius: 999px;
-  background: rgba(11, 61, 58, 0.1);
+  background: rgba(176, 16, 86, 0.12);
   overflow: hidden;
   margin-top: 8px;
 }
@@ -321,7 +321,7 @@ button {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 6px;
-  background: rgba(247, 251, 250, 0.88);
+  background: rgba(255, 247, 250, 0.9);
   border-top: 1px solid var(--line);
   backdrop-filter: blur(16px);
   z-index: 20;
@@ -340,7 +340,7 @@ button {
 
 .nav-item.active {
   color: var(--brand);
-  background: rgba(31, 169, 122, 0.12);
+  background: rgba(236, 72, 153, 0.14);
 }
 
 .nav-item svg {
@@ -376,7 +376,7 @@ button {
 
 .tab.active {
   background: var(--brand);
-  color: #f4fffa;
+  color: #fff7fa;
   border-color: transparent;
 }
 
@@ -401,16 +401,16 @@ button {
 .callout {
   padding: 14px 16px;
   border-radius: 16px;
-  background: rgba(31, 169, 122, 0.12);
-  border: 1px solid rgba(31, 169, 122, 0.25);
+  background: rgba(236, 72, 153, 0.12);
+  border: 1px solid rgba(236, 72, 153, 0.28);
 }
 
 .code-block {
   margin: 0;
   padding: 14px;
   border-radius: 16px;
-  background: #0b1f1d;
-  color: #d7ffe9;
+  background: #2a0f1c;
+  color: #ffd6e8;
   overflow-x: auto;
   font-size: 0.82rem;
   line-height: 1.45;
@@ -444,7 +444,7 @@ button {
 }
 
 .option:hover {
-  border-color: rgba(11, 61, 58, 0.35);
+  border-color: rgba(176, 16, 86, 0.4);
 }
 
 .option.correct {
@@ -507,7 +507,7 @@ button {
   width: 52px;
   height: 32px;
   border-radius: 999px;
-  background: rgba(11, 61, 58, 0.18);
+  background: rgba(176, 16, 86, 0.2);
   position: relative;
   transition: background 0.2s ease;
 }

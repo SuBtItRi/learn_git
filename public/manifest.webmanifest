@@ -4,8 +4,8 @@
   "description": "Обучение frontend: теория простым языком и практика",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#EAF3F1",
-  "theme_color": "#0B3D3A",
+  "background_color": "#FFF0F5",
+  "theme_color": "#B01056",
   "lang": "ru",
   "icons": [
     {
