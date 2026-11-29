@@ -56,9 +56,10 @@ export function Account({
     setEditingName(false);
   }
 
-  function saveGender(gender: UserGender) {
-    onSetGender(gender);
-    setStatus('Пол сохранён');
+  function saveGender(next: UserGender) {
+    if (gender) return;
+    onSetGender(next);
+    setStatus('Пол сохранён — изменить его больше нельзя');
   }
 
   function downloadBackup() {
@@ -153,20 +154,28 @@ export function Account({
           </div>
         )}
         <p className="muted" style={{ margin: '16px 0 8px' }}>
-          Пол — чтобы Мира правильно к тебе обращалась
+          {gender
+            ? 'Пол выбран — Мира уже знает, как к тебе обращаться'
+            : 'Пол — чтобы Мира правильно к тебе обращалась. Выбери один раз.'}
         </p>
-        <div className="cta-row" style={{ flexWrap: 'wrap' }}>
-          {GENDER_OPTIONS.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              className={gender === opt.id ? 'btn btn-primary' : 'btn btn-ghost'}
-              onClick={() => saveGender(opt.id)}
-            >
-              {opt.label}
-            </button>
-          ))}
-        </div>
+        {gender ? (
+          <span className="btn btn-primary account-gender-locked" aria-label="Выбранный пол">
+            {GENDER_OPTIONS.find((o) => o.id === gender)?.label}
+          </span>
+        ) : (
+          <div className="cta-row" style={{ flexWrap: 'wrap' }}>
+            {GENDER_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => saveGender(opt.id)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="tile">

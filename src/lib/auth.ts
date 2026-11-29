@@ -229,6 +229,12 @@ export function updateDisplayName(displayName: string): AuthUser | null {
 export function updateGender(gender: UserGender): AuthUser | null {
   const user = getFirebaseAuth().currentUser;
   if (!user) return null;
+  const existing = resolveGender(
+    profileCache[user.uid]?.gender,
+    loadStoredGender(user.uid),
+  );
+  // Gender is permanent once chosen.
+  if (existing) return mapUser(user);
   storeGender(user.uid, gender);
   applyProfile(user.uid, { gender });
   void pushCloudUserData(user.uid, { gender }).catch(() => {

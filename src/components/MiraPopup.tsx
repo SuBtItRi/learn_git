@@ -167,6 +167,7 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
   }
 
   function pickGender(next: UserGender) {
+    if (gender) return;
     const opt = GENDER_OPTIONS.find((g) => g.id === next)!;
     onSetGender(next);
     if (user.metMira) {

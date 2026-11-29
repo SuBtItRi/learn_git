@@ -278,6 +278,15 @@ button {
   font-size: 0.95rem;
 }
 
+.account-gender-locked {
+  width: auto;
+  align-self: start;
+  pointer-events: none;
+  cursor: default;
+  padding: 0.55rem 1.15rem;
+  border-radius: 999px;
+}
+
 .btn-on-strong {
   background: #fff8fa;
   color: var(--brand-deep);
