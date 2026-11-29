@@ -18,6 +18,38 @@ export function parseGender(value: unknown): UserGender | null {
   return null;
 }
 
+function genderStorageKey(uid: string) {
+  return `kodshag-u-${uid}-gender`;
+}
+
+export function loadStoredGender(uid: string | null | undefined): UserGender | null {
+  if (!uid) return null;
+  try {
+    return parseGender(localStorage.getItem(genderStorageKey(uid)));
+  } catch {
+    return null;
+  }
+}
+
+export function storeGender(uid: string, gender: UserGender) {
+  try {
+    localStorage.setItem(genderStorageKey(uid), gender);
+  } catch {
+    /* ignore quota */
+  }
+}
+
+/** Prefer explicit value, then local cache — never invent a gender. */
+export function resolveGender(
+  ...candidates: unknown[]
+): UserGender | null {
+  for (const c of candidates) {
+    const g = parseGender(c);
+    if (g) return g;
+  }
+  return null;
+}
+
 export function byGender(
   gender: UserGender | null | undefined,
   female: string,

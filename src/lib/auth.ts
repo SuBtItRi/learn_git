@@ -11,7 +11,12 @@ import {
 import { pullCloudUserData, pushCloudUserData, syncDown } from './cloudSync';
 import { getFirebaseAuth, initFirebase, isFirebaseReady } from './firebase';
 import type { UserGender } from './gender';
-import { parseGender, studentWord } from './gender';
+import {
+  loadStoredGender,
+  resolveGender,
+  storeGender,
+  studentWord,
+} from './gender';
 import { setCurrentUserId } from './storageKeys';
 
 export type AuthUser = {
@@ -38,9 +43,23 @@ type ProfileExtra = {
 
 let profileCache: Record<string, ProfileExtra> = {};
 
+function applyProfile(uid: string, data: ProfileExtra) {
+  const prev = profileCache[uid] ?? {};
+  const gender =
+    resolveGender(data.gender, prev.gender, loadStoredGender(uid)) ?? null;
+  const next: ProfileExtra = {
+    metMira: data.metMira ?? prev.metMira,
+    miraGoal: data.miraGoal ?? prev.miraGoal,
+    gender,
+  };
+  profileCache[uid] = next;
+  if (gender) storeGender(uid, gender);
+  return next;
+}
+
 function mapUser(user: User): AuthUser {
-  const extra = profileCache[user.uid] ?? {};
-  const gender = parseGender(extra.gender);
+  const extra = applyProfile(user.uid, profileCache[user.uid] ?? {});
+  const gender = extra.gender ?? null;
   return {
     id: user.uid,
     login: user.email?.split('@')[0] ?? user.uid.slice(0, 8),
@@ -96,15 +115,13 @@ export function subscribeAuth(cb: (user: AuthUser | null) => void): () => void {
     try {
       await syncDown(fbUser.uid);
       const data = await pullCloudUserData(fbUser.uid);
-      if (data) {
-        profileCache[fbUser.uid] = {
-          metMira: data.metMira,
-          miraGoal: data.miraGoal,
-          gender: parseGender(data.gender),
-        };
-      }
+      applyProfile(fbUser.uid, {
+        metMira: data?.metMira,
+        miraGoal: data?.miraGoal,
+        gender: data?.gender,
+      });
     } catch {
-      /* local only */
+      applyProfile(fbUser.uid, {});
     }
     cb(mapUser(fbUser));
   });
@@ -148,13 +165,11 @@ export async function loginAccount(emailRaw: string, password: string): Promise<
     if (cred.user.emailVerified) {
       await syncDown(cred.user.uid);
       const data = await pullCloudUserData(cred.user.uid);
-      if (data) {
-        profileCache[cred.user.uid] = {
-          metMira: data.metMira,
-          miraGoal: data.miraGoal,
-          gender: parseGender(data.gender),
-        };
-      }
+      applyProfile(cred.user.uid, {
+        metMira: data?.metMira,
+        miraGoal: data?.miraGoal,
+        gender: data?.gender,
+      });
     }
     return { ok: true, user: mapUser(cred.user) };
   } catch (e) {
@@ -214,11 +229,11 @@ export function updateDisplayName(displayName: string): AuthUser | null {
 export function updateGender(gender: UserGender): AuthUser | null {
   const user = getFirebaseAuth().currentUser;
   if (!user) return null;
-  profileCache[user.uid] = {
-    ...(profileCache[user.uid] ?? {}),
-    gender,
-  };
-  void pushCloudUserData(user.uid, { gender });
+  storeGender(user.uid, gender);
+  applyProfile(user.uid, { gender });
+  void pushCloudUserData(user.uid, { gender }).catch(() => {
+    /* offline — localStorage already has it */
+  });
   return mapUser(user);
 }
 

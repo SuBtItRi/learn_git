@@ -6,10 +6,13 @@ import type { AuthUser } from '../lib/auth';
 import { syncMiraUp } from '../lib/cloudSync';
 import {
   GENDER_OPTIONS,
+  loadStoredGender,
   readyWord,
   readyWordCap,
+  resolveGender,
   type UserGender,
 } from '../lib/gender';
+import { getCurrentUserId } from '../lib/storageKeys';
 import {
   formatTime,
   loadReminderSettings,
@@ -79,7 +82,7 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
   const [hour, setHour] = useState(() => defaultPostponeTime(false).hour);
   const [minute, setMinute] = useState(() => defaultPostponeTime(false).minute);
   const [nameDraft, setNameDraft] = useState(user.displayName);
-  const gender = user.gender;
+  const gender = resolveGender(user.gender, loadStoredGender(getCurrentUserId() ?? user.id));
   const moodOptions = useMemo(() => moodOptionsFor(gender), [gender]);
 
   useEffect(() => {
@@ -91,7 +94,7 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
   }, [session, user.id]);
 
   useEffect(() => {
-    if (user.gender) return;
+    if (gender) return;
     if (session.step === 'meet-gender') return;
     if (
       session.step === 'intro' ||
@@ -103,7 +106,7 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
     if (user.metMira || session.step === 'meet-why') {
       askGender();
     }
-  }, [user.gender, user.metMira]);
+  }, [gender, user.metMira]);
 
   const onLesson = location.pathname.startsWith('/lesson/');
   const onExam = location.pathname.startsWith('/exam/');

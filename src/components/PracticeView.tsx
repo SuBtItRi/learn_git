@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react';
 import type { Practice } from '../data/types';
-import { addressAs, byGender, type UserGender } from '../lib/gender';
+import { getCurrentUserId } from '../lib/storageKeys';
+import {
+  addressAs,
+  byGender,
+  loadStoredGender,
+  resolveGender,
+  type UserGender,
+} from '../lib/gender';
 import { runUserCode } from '../lib/pythonRunner';
 
 function normalize(s: string) {
@@ -74,6 +81,11 @@ export function PracticeView({
   const [consoles, setConsoles] = useState<Record<string, ConsoleState>>({});
   const [runningId, setRunningId] = useState<string | null>(null);
 
+  const effectiveGender = useMemo(
+    () => resolveGender(gender, loadStoredGender(getCurrentUserId())),
+    [gender],
+  );
+
   const solvedCount = useMemo(
     () => items.filter((p) => doneIds.includes(p.id)).length,
     [items, doneIds],
@@ -101,7 +113,8 @@ export function PracticeView({
     <div className="fade-up" style={{ display: 'grid', gap: 12 }}>
       <p className="muted" style={{ margin: 0 }}>
         Практика: {solvedCount}/{items.length}.{' '}
-        {byGender(gender, 'Пиши код сама', 'Пиши код сам')} — снизу консоль покажет результат.
+        {byGender(effectiveGender, 'Пиши код сама', 'Пиши код сам')} — снизу консоль покажет
+        результат.
       </p>
       {items.map((practice, index) => {
         const value =
@@ -113,7 +126,7 @@ export function PracticeView({
         const showFeedback = wasChecked || alreadyDone;
         const con = consoles[practice.id] ?? { status: 'idle' as const, text: '' };
         const isRunning = runningId === practice.id;
-        const prompt = addressAs(practice.prompt, gender);
+        const prompt = addressAs(practice.prompt, effectiveGender);
 
         let feedbackText = '';
         let feedbackOk = false;

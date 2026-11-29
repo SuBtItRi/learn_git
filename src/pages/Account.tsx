@@ -1,6 +1,11 @@
 import { useRef, useState } from 'react';
 import type { AuthUser } from '../lib/auth';
-import { GENDER_OPTIONS, type UserGender } from '../lib/gender';
+import {
+  GENDER_OPTIONS,
+  loadStoredGender,
+  resolveGender,
+  type UserGender,
+} from '../lib/gender';
 import {
   exportCurrentAccountBackup,
   importAccountBackup,
@@ -28,6 +33,7 @@ export function Account({
   const [name, setName] = useState(user.displayName);
   const [status, setStatus] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
+  const gender = resolveGender(user.gender, loadStoredGender(user.id));
 
   function saveName() {
     onRename(name);
@@ -111,7 +117,7 @@ export function Account({
               key={opt.id}
               type="button"
               className={
-                user.gender === opt.id ? 'btn btn-primary' : 'btn btn-ghost'
+                gender === opt.id ? 'btn btn-primary' : 'btn btn-ghost'
               }
               onClick={() => saveGender(opt.id)}
             >

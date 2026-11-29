@@ -14,9 +14,9 @@ import {
 } from './userData';
 
 type CloudBundle = {
-  progress: ProgressState;
-  mira: MiraSession;
-  reminders: ReminderSettings;
+  progress?: ProgressState;
+  mira?: MiraSession;
+  reminders?: ReminderSettings;
   displayName?: string;
   gender?: UserGender | null;
   metMira?: boolean;
@@ -35,26 +35,20 @@ export async function pullCloudUserData(uid: string): Promise<CloudBundle | null
   return snap.data() as CloudBundle;
 }
 
+/** Merge-only write — never rewrite the whole doc from a stale pull. */
 export async function pushCloudUserData(
   uid: string,
   partial: Partial<Omit<CloudBundle, 'updatedAt'>>,
 ): Promise<void> {
   if (!isFirebaseReady()) return;
-  const current = (await pullCloudUserData(uid)) ?? {
-    progress: loadUserProgress(uid),
-    mira: loadUserMira(uid),
-    reminders: loadUserReminders(uid),
-    updatedAt: new Date().toISOString(),
-  };
-  const next: CloudBundle = {
-    ...current,
-    ...partial,
-    progress: partial.progress ?? current.progress,
-    mira: partial.mira ?? current.mira,
-    reminders: partial.reminders ?? current.reminders,
-    updatedAt: new Date().toISOString(),
-  };
-  await setDoc(userDoc(uid), next, { merge: true });
+  await setDoc(
+    userDoc(uid),
+    {
+      ...partial,
+      updatedAt: new Date().toISOString(),
+    },
+    { merge: true },
+  );
 }
 
 /** Hydrate local cache from cloud (or keep local if cloud empty). */
@@ -68,7 +62,7 @@ export async function syncDown(uid: string) {
     });
     return;
   }
-  saveUserProgress(cloud.progress, uid);
+  if (cloud.progress) saveUserProgress(cloud.progress, uid);
   if (cloud.mira) saveUserMira(cloud.mira, uid);
   if (cloud.reminders) saveUserReminders(cloud.reminders, uid);
 }
@@ -78,7 +72,7 @@ export async function syncProgressUp(uid: string, progress: ProgressState) {
   try {
     await pushCloudUserData(uid, { progress });
   } catch {
-    // offline / rules — local still saved
+    /* offline */
   }
 }
 
@@ -87,7 +81,7 @@ export async function syncMiraUp(uid: string, mira: MiraSession) {
   try {
     await pushCloudUserData(uid, { mira });
   } catch {
-    /* ignore */
+    /* offline */
   }
 }
 
@@ -96,6 +90,6 @@ export async function syncRemindersUp(uid: string, reminders: ReminderSettings) 
   try {
     await pushCloudUserData(uid, { reminders });
   } catch {
-    /* ignore */
+    /* offline */
   }
 }
