@@ -111,6 +111,7 @@ export default function App() {
           element={
             <Lesson
               progress={progress}
+              gender={auth.user.gender}
               onOpen={rememberLesson}
               onComplete={completeLesson}
               onPractice={markPractice}
@@ -119,7 +120,13 @@ export default function App() {
         />
         <Route
           path="/exam/:blockId"
-          element={<Exam progress={progress} onExamPractice={markExamPractice} />}
+          element={
+            <Exam
+              progress={progress}
+              gender={auth.user.gender}
+              onExamPractice={markExamPractice}
+            />
+          }
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

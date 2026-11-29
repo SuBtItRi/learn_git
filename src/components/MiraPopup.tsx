@@ -8,7 +8,6 @@ import {
   GENDER_OPTIONS,
   readyWord,
   readyWordCap,
-  tiredLabel,
   type UserGender,
 } from '../lib/gender';
 import {
@@ -25,7 +24,7 @@ import {
   loadMiraSession,
   meetLineForTime,
   miraPortrait,
-  MOOD_OPTIONS,
+  moodOptionsFor,
   saveMiraSession,
   type MiraGoalId,
   type MiraSession,
@@ -81,13 +80,7 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
   const [minute, setMinute] = useState(() => defaultPostponeTime(false).minute);
   const [nameDraft, setNameDraft] = useState(user.displayName);
   const gender = user.gender;
-  const moodOptions = useMemo(
-    () =>
-      MOOD_OPTIONS.map((opt) =>
-        opt.id === 'tired' ? { ...opt, label: tiredLabel(gender) } : opt,
-      ),
-    [gender],
-  );
+  const moodOptions = useMemo(() => moodOptionsFor(gender), [gender]);
 
   useEffect(() => {
     saveMiraSession(session);
@@ -204,7 +197,7 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
   }
 
   function pickMood(mood: UserMood) {
-    const opt = MOOD_OPTIONS.find((o) => o.id === mood)!;
+    const opt = moodOptions.find((o) => o.id === mood)!;
     patch({
       mood,
       emotion: opt.emotion,

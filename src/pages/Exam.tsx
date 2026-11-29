@@ -1,6 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { PracticeView } from '../components/PracticeView';
 import { findBlock } from '../data/curriculum';
+import type { UserGender } from '../lib/gender';
 import {
   isBlockExamPassed,
   isBlockLessonsComplete,
@@ -10,10 +11,11 @@ import {
 
 type Props = {
   progress: ProgressState;
+  gender?: UserGender | null;
   onExamPractice: (blockId: string, practiceId: string) => void;
 };
 
-export function Exam({ progress, onExamPractice }: Props) {
+export function Exam({ progress, gender, onExamPractice }: Props) {
   const { blockId = '' } = useParams();
   const block = findBlock(blockId);
 
@@ -47,6 +49,7 @@ export function Exam({ progress, onExamPractice }: Props) {
       <PracticeView
         items={block.exam}
         doneIds={done}
+        gender={gender}
         onSolved={(pid) => onExamPractice(block.id, pid)}
       />
 

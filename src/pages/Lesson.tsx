@@ -3,6 +3,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { PracticeView } from '../components/PracticeView';
 import { TheoryView } from '../components/TheoryView';
 import { findLesson, nextLesson } from '../data/curriculum';
+import type { UserGender } from '../lib/gender';
 import {
   isBlockLessonsComplete,
   isBlockUnlocked,
@@ -11,12 +12,13 @@ import {
 
 type Props = {
   progress: ProgressState;
+  gender?: UserGender | null;
   onOpen: (moduleId: string, lessonId: string) => void;
   onComplete: (moduleId: string, lessonId: string) => void;
   onPractice: (lessonId: string, practiceId: string) => void;
 };
 
-export function Lesson({ progress, onOpen, onComplete, onPractice }: Props) {
+export function Lesson({ progress, gender, onOpen, onComplete, onPractice }: Props) {
   const { moduleId = '', lessonId = '' } = useParams();
   const found = findLesson(moduleId, lessonId);
   const [tab, setTab] = useState<'theory' | 'practice'>('theory');
@@ -92,11 +94,12 @@ export function Lesson({ progress, onOpen, onComplete, onPractice }: Props) {
       </div>
 
       {tab === 'theory' ? (
-        <TheoryView blocks={lesson.theory} />
+        <TheoryView blocks={lesson.theory} gender={gender} />
       ) : (
         <PracticeView
           items={lesson.practice}
           doneIds={donePractice}
+          gender={gender}
           onSolved={(pid) => onPractice(lesson.id, pid)}
         />
       )}

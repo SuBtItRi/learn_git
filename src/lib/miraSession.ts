@@ -1,4 +1,5 @@
 import type { AuthUser } from './auth';
+import { tiredLabel, type UserGender } from './gender';
 import { userStorageKey } from './storageKeys';
 
 export type MiraEmotion = 'neutral' | 'happy' | 'sad' | 'care';
@@ -35,33 +36,42 @@ export type MiraSession = {
   goal?: MiraGoalId | null;
 };
 
-export const MOOD_OPTIONS: { id: UserMood; label: string; emotion: MiraEmotion; reply: string }[] =
-  [
-    {
-      id: 'great',
-      label: 'Отлично',
-      emotion: 'happy',
-      reply: 'Ура! Такая энергия — самое время для маленького шага вперёд. Я рядом.',
-    },
-    {
-      id: 'ok',
-      label: 'Нормально',
-      emotion: 'neutral',
-      reply: 'Хорошо. Спокойный день тоже подходит для учёбы — без спешки.',
-    },
-    {
-      id: 'tired',
-      label: 'Устала',
-      emotion: 'care',
-      reply: 'Понимаю… Давай мягко: один короткий урок, и можно отдохнуть. Я поддержу.',
-    },
-    {
-      id: 'sad',
-      label: 'Грустно',
-      emotion: 'sad',
-      reply: 'Мне жаль, что тебе тяжело. Если хочешь — посиди со мной на уроке, я буду бережной.',
-    },
-  ];
+const MOOD_BASE: { id: UserMood; label: string; emotion: MiraEmotion; reply: string }[] = [
+  {
+    id: 'great',
+    label: 'Отлично',
+    emotion: 'happy',
+    reply: 'Ура! Такая энергия — самое время для маленького шага вперёд. Я рядом.',
+  },
+  {
+    id: 'ok',
+    label: 'Нормально',
+    emotion: 'neutral',
+    reply: 'Хорошо. Спокойный день тоже подходит для учёбы — без спешки.',
+  },
+  {
+    id: 'tired',
+    label: 'Устала',
+    emotion: 'care',
+    reply: 'Понимаю… Давай мягко: один короткий урок, и можно отдохнуть. Я поддержу.',
+  },
+  {
+    id: 'sad',
+    label: 'Грустно',
+    emotion: 'sad',
+    reply: 'Мне жаль, что тебе тяжело. Если хочешь — посиди со мной на уроке, я буду бережной.',
+  },
+];
+
+/** Mood chips + replies; tired label follows student gender. */
+export function moodOptionsFor(gender?: UserGender | null) {
+  return MOOD_BASE.map((opt) =>
+    opt.id === 'tired' ? { ...opt, label: tiredLabel(gender) } : opt,
+  );
+}
+
+/** @deprecated use moodOptionsFor — kept for any static imports */
+export const MOOD_OPTIONS = MOOD_BASE;
 
 export const GOAL_OPTIONS: {
   id: MiraGoalId;

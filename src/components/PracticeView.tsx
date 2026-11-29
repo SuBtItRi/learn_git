@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Practice } from '../data/types';
+import { addressAs, byGender, type UserGender } from '../lib/gender';
 import { runUserCode } from '../lib/pythonRunner';
 
 function normalize(s: string) {
@@ -61,10 +62,12 @@ export function PracticeView({
   items,
   doneIds,
   onSolved,
+  gender,
 }: {
   items: Practice[];
   doneIds: string[];
   onSolved: (practiceId: string) => void;
+  gender?: UserGender | null;
 }) {
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
@@ -97,7 +100,8 @@ export function PracticeView({
   return (
     <div className="fade-up" style={{ display: 'grid', gap: 12 }}>
       <p className="muted" style={{ margin: 0 }}>
-        Практика: {solvedCount}/{items.length}. Пиши код сама — снизу консоль покажет результат.
+        Практика: {solvedCount}/{items.length}.{' '}
+        {byGender(gender, 'Пиши код сама', 'Пиши код сам')} — снизу консоль покажет результат.
       </p>
       {items.map((practice, index) => {
         const value =
@@ -109,6 +113,7 @@ export function PracticeView({
         const showFeedback = wasChecked || alreadyDone;
         const con = consoles[practice.id] ?? { status: 'idle' as const, text: '' };
         const isRunning = runningId === practice.id;
+        const prompt = addressAs(practice.prompt, gender);
 
         let feedbackText = '';
         let feedbackOk = false;
@@ -130,7 +135,7 @@ export function PracticeView({
         return (
           <article className="practice-card" key={practice.id}>
             <strong>
-              {index + 1}. {practice.prompt}
+              {index + 1}. {prompt}
             </strong>
             {practice.kind === 'code' ? (
               <span className="code-badge">Напиши код</span>

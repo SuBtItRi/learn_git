@@ -1,3 +1,5 @@
+import { addressAs, type UserGender } from '../lib/gender';
+
 export type TeacherTip = {
   id: string;
   mood: 'cheer' | 'hint' | 'proud' | 'nudge';
@@ -10,7 +12,7 @@ export const teacherTips: TeacherTip[] = [
   {
     id: 't1',
     mood: 'cheer',
-    text: 'Привет! Я Мира. Это программа «Программно-аппаратные комплексы»: 24 блока от Python до карьеры. Экзамен открывает следующий!'
+    text: 'Привет! Я Мира. Это программа «Программно-аппаратные комплексы»: 24 блока от Python до карьеры. Экзамен открывает следующий!',
   },
   {
     id: 't2',
@@ -54,9 +56,18 @@ export const teacherTips: TeacherTip[] = [
   },
 ];
 
-export function tipForProgress(done: number, total: number): TeacherTip {
-  if (done === 0) return teacherTips[0];
-  if (done >= total) return teacherTips[7];
-  if (done % 5 === 0) return teacherTips[3];
-  return teacherTips[done % teacherTips.length];
+export function tipForProgress(
+  done: number,
+  total: number,
+  gender?: UserGender | null,
+): TeacherTip {
+  const base =
+    done === 0
+      ? teacherTips[0]
+      : done >= total
+        ? teacherTips[7]
+        : done % 5 === 0
+          ? teacherTips[3]
+          : teacherTips[done % teacherTips.length];
+  return { ...base, text: addressAs(base.text, gender) };
 }
