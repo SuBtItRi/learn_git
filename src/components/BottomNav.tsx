@@ -30,21 +30,26 @@ function IconBell() {
 export function BottomNav() {
   return (
     <nav className="bottom-nav" aria-label="Основная навигация">
-      <NavLink to="/" end className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
-        <IconHome />
-        Старт
+      <NavLink to="/" end className="nav-brand">
+        Кодшаг
       </NavLink>
-      <NavLink to="/path" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
-        <IconPath />
-        Путь
-      </NavLink>
-      <NavLink
-        to="/reminders"
-        className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
-      >
-        <IconBell />
-        Напоминания
-      </NavLink>
+      <div className="nav-links">
+        <NavLink to="/" end className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+          <IconHome />
+          Старт
+        </NavLink>
+        <NavLink to="/path" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+          <IconPath />
+          Путь
+        </NavLink>
+        <NavLink
+          to="/reminders"
+          className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
+        >
+          <IconBell />
+          Напоминания
+        </NavLink>
+      </div>
     </nav>
   );
 }
