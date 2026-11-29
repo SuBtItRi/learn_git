@@ -21,7 +21,7 @@ export function FeedTrailer({
       <span className="feed-trailer-play" aria-hidden="true">
         ▶
       </span>
-      <span className="feed-trailer-label">Трейлер на YouTube</span>
+      <span className="feed-trailer-label">Смотреть трейлер</span>
     </a>
   );
 }
