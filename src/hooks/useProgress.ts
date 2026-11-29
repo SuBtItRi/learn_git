@@ -9,15 +9,35 @@ import {
   type ProgressState,
 } from '../lib/progress';
 
-export function useProgress() {
-  const [progress, setProgress] = useState<ProgressState>(() => loadProgress());
+export function useProgress(userId: string | null) {
+  const [progress, setProgress] = useState<ProgressState>(() =>
+    userId ? loadProgress() : { completed: [], practiceDone: {}, examDone: {}, completedBlocks: [], streak: 0 },
+  );
 
   useEffect(() => {
+    if (!userId) {
+      setProgress({
+        completed: [],
+        practiceDone: {},
+        examDone: {},
+        completedBlocks: [],
+        streak: 0,
+      });
+      return;
+    }
+    setProgress(loadProgress());
+  }, [userId]);
+
+  useEffect(() => {
+    if (!userId) return;
     saveProgress(progress);
-  }, [progress]);
+  }, [progress, userId]);
 
   return {
     progress,
+    reload() {
+      if (userId) setProgress(loadProgress());
+    },
     completeLesson(moduleId: string, lessonId: string) {
       setProgress((p) => completeLesson(p, moduleId, lessonId));
     },

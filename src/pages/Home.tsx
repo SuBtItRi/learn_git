@@ -5,7 +5,13 @@ import {
   type ProgressState,
 } from '../lib/progress';
 
-export function Home({ progress }: { progress: ProgressState }) {
+export function Home({
+  progress,
+  userName,
+}: {
+  progress: ProgressState;
+  userName?: string;
+}) {
   const total = totalLessonCount();
   const done = progress.completed.length;
 
@@ -25,7 +31,7 @@ export function Home({ progress }: { progress: ProgressState }) {
       <div className="tile tile-soft">
         <h1 className="brand-hero">Кодшаг</h1>
         <p className="lede" style={{ marginTop: 10 }}>
-          Программа по блокам
+          {userName ? `Привет, ${userName}` : 'Программа по блокам'}
         </p>
         <p className="muted" style={{ margin: '10px 0 0', maxWidth: '34ch' }}>
           {programMeta.title}: {total} уроков в {curriculum.length} блоках. Новый блок — только после

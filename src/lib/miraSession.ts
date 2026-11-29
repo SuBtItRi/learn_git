@@ -1,3 +1,5 @@
+import { userStorageKey } from './auth';
+
 export type MiraEmotion = 'neutral' | 'happy' | 'sad' | 'care';
 
 export type MiraStep =
@@ -22,8 +24,6 @@ export type MiraSession = {
   readyToday: boolean;
   dayKey: string;
 };
-
-const KEY = 'kodshag-mira-session-v2';
 
 export const MOOD_OPTIONS: { id: UserMood; label: string; emotion: MiraEmotion; reply: string }[] =
   [
@@ -69,9 +69,13 @@ export function defaultMiraSession(): MiraSession {
   };
 }
 
+function miraStorageKey() {
+  return userStorageKey('kodshag-mira-session-v2');
+}
+
 export function loadMiraSession(): MiraSession {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(miraStorageKey());
     if (!raw) return defaultMiraSession();
     const parsed = JSON.parse(raw) as MiraSession;
     if (parsed.dayKey !== todayKey()) {
@@ -88,7 +92,7 @@ export function loadMiraSession(): MiraSession {
 }
 
 export function saveMiraSession(session: MiraSession) {
-  localStorage.setItem(KEY, JSON.stringify(session));
+  localStorage.setItem(miraStorageKey(), JSON.stringify(session));
 }
 
 export function miraPortrait(emotion: MiraEmotion): string {

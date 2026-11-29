@@ -23,6 +23,7 @@ import { isBlockUnlocked, type ProgressState } from '../lib/progress';
 
 type Props = {
   progress: ProgressState;
+  userName?: string;
 };
 
 function nextLessonPath(progress: ProgressState): string {
@@ -56,10 +57,19 @@ async function armReminder(hour: number, minute: number, tomorrow: boolean) {
   return permission;
 }
 
-export function MiraPopup({ progress }: Props) {
+export function MiraPopup({ progress, userName }: Props) {
   const navigate = useNavigate();
   const location = useLocation();
-  const [session, setSession] = useState<MiraSession>(() => loadMiraSession());
+  const [session, setSession] = useState<MiraSession>(() => {
+    const loaded = loadMiraSession();
+    if (loaded.step === 'mood' && userName && !loaded.mood) {
+      return {
+        ...loaded,
+        message: `Привет, ${userName}! Я Мира. Как у тебя настроение сегодня?`,
+      };
+    }
+    return loaded;
+  });
   const [busy, setBusy] = useState(false);
   const [hour, setHour] = useState(() => defaultPostponeTime(false).hour);
   const [minute, setMinute] = useState(() => defaultPostponeTime(false).minute);
@@ -175,7 +185,9 @@ export function MiraPopup({ progress }: Props) {
     patch({
       step: 'mood',
       emotion: 'neutral',
-      message: 'Привет! Я Мира. Как у тебя настроение сегодня?',
+      message: userName
+        ? `Привет, ${userName}! Я Мира. Как у тебя настроение сегодня?`
+        : 'Привет! Я Мира. Как у тебя настроение сегодня?',
     });
   }
 

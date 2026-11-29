@@ -27,6 +27,15 @@ function IconBell() {
   );
 }
 
+function IconUser() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <circle cx="12" cy="8" r="3.5" />
+      <path d="M5 19c1.5-3.5 4-5 7-5s5.5 1.5 7 5" />
+    </svg>
+  );
+}
+
 export function BottomNav() {
   return (
     <nav className="bottom-nav" aria-label="Основная навигация">
@@ -48,6 +57,10 @@ export function BottomNav() {
         >
           <IconBell />
           Напоминания
+        </NavLink>
+        <NavLink to="/account" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+          <IconUser />
+          Аккаунт
         </NavLink>
       </div>
     </nav>

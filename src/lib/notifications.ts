@@ -1,5 +1,10 @@
-const SETTINGS_KEY = 'kodshag-reminders-v1';
+import { userStorageKey } from './auth';
+
 const LAST_FIRED_KEY = 'kodshag-reminder-last-fired-v1';
+
+function settingsKey() {
+  return userStorageKey('kodshag-reminders-v1');
+}
 
 export type ReminderSettings = {
   enabled: boolean;
@@ -52,7 +57,7 @@ export function isStandalonePwa(): boolean {
 export function loadReminderSettings(): ReminderSettings {
   const unsupported = !notificationsSupported();
   try {
-    const raw = localStorage.getItem(SETTINGS_KEY);
+    const raw = localStorage.getItem(settingsKey());
     if (!raw) {
       return {
         enabled: false,
@@ -83,7 +88,7 @@ export function loadReminderSettings(): ReminderSettings {
 }
 
 export function saveReminderSettings(settings: ReminderSettings) {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  localStorage.setItem(settingsKey(), JSON.stringify(settings));
   notifyListeners();
 }
 

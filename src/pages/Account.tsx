@@ -1,0 +1,123 @@
+import { useRef, useState } from 'react';
+import type { AuthUser } from '../lib/auth';
+import {
+  exportCurrentAccountBackup,
+  importAccountBackup,
+  type AccountBackup,
+} from '../lib/userData';
+import type { ProgressState } from '../lib/progress';
+
+type Props = {
+  user: AuthUser;
+  progress: ProgressState;
+  onLogout: () => void;
+  onRename: (name: string) => void;
+  onImported: () => void;
+};
+
+export function Account({ user, progress, onLogout, onRename, onImported }: Props) {
+  const [name, setName] = useState(user.displayName);
+  const [status, setStatus] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  function saveName() {
+    onRename(name);
+    setStatus('Имя сохранено');
+  }
+
+  function downloadBackup() {
+    const backup = exportCurrentAccountBackup();
+    if (!backup) {
+      setStatus('Не удалось создать бэкап');
+      return;
+    }
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `kodshag-${user.login}-backup.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setStatus('Бэкап скачан — можно перенести на другой телефон/ПК');
+  }
+
+  async function onPickFile(file: File | null) {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text) as AccountBackup;
+      const result = importAccountBackup(data);
+      if (!result.ok) {
+        setStatus(result.error);
+        return;
+      }
+      setStatus('Прогресс восстановлен из файла');
+      onImported();
+    } catch {
+      setStatus('Не удалось прочитать файл');
+    }
+  }
+
+  return (
+    <div className="section fade-up">
+      <header className="page-head">
+        <div className="brand-mark">Аккаунт</div>
+        <h1>{user.displayName}</h1>
+        <p className="muted" style={{ margin: 0 }}>
+          Логин: @{user.login}
+        </p>
+      </header>
+
+      <div className="tile-grid-2">
+        <div className="tile">
+          <span className="stat-number">{progress.completed.length}</span>
+          <span className="muted">уроков</span>
+        </div>
+        <div className="tile tile-mid">
+          <span className="stat-number">{progress.completedBlocks.length}</span>
+          <span className="muted">блоков</span>
+        </div>
+      </div>
+
+      <div className="tile">
+        <h2 style={{ fontSize: '1.25rem', fontStyle: 'italic' }}>Как к тебе обращаться</h2>
+        <label className="field" style={{ marginTop: 10 }}>
+          <span>Имя</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} />
+        </label>
+        <button type="button" className="btn btn-primary" style={{ marginTop: 12 }} onClick={saveName}>
+          Сохранить имя
+        </button>
+      </div>
+
+      <div className="tile">
+        <h2 style={{ fontSize: '1.25rem', fontStyle: 'italic' }}>Перенос на другое устройство</h2>
+        <p className="muted" style={{ margin: '8px 0 12px' }}>
+          Прогресс хранится в аккаунте на этом устройстве. Чтобы перенести — скачай бэкап и
+          импортируй после входа на новом.
+        </p>
+        <div className="cta-row">
+          <button type="button" className="btn btn-primary" onClick={downloadBackup}>
+            Скачать бэкап
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={() => fileRef.current?.click()}>
+            Импорт бэкапа
+          </button>
+        </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={(e) => void onPickFile(e.target.files?.[0] ?? null)}
+        />
+      </div>
+
+      {status && <p className="feedback ok">{status}</p>}
+
+      <button type="button" className="btn btn-ghost" onClick={onLogout}>
+        Выйти из аккаунта
+      </button>
+    </div>
+  );
+}

@@ -332,9 +332,46 @@ button {
 
 .nav-links {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
   height: 100%;
+}
+
+.app-shell-auth {
+  display: grid;
+  align-items: center;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+.auth-screen {
+  width: 100%;
+  display: grid;
+  justify-items: stretch;
+}
+
+.auth-card {
+  width: 100%;
+  display: grid;
+  gap: 14px;
+  padding: 22px 18px;
+}
+
+.auth-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(2rem, 8vw, 2.6rem);
+  letter-spacing: -0.03em;
+}
+
+.auth-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.auth-switch {
+  display: grid;
 }
 
 .nav-item {

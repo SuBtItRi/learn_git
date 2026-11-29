@@ -1,16 +1,19 @@
 import { curriculum, findBlock } from '../data/curriculum';
-
-const KEY = 'kodshag-progress-v3';
+import { userStorageKey } from './auth';
 
 export type ProgressState = {
   completed: string[];
   practiceDone: Record<string, string[]>;
-  examDone: Record<string, string[]>; // blockId -> practice ids
+  examDone: Record<string, string[]>;
   completedBlocks: string[];
   lastLesson?: { moduleId: string; lessonId: string };
   streak: number;
   lastStudyDate?: string;
 };
+
+function storageKey() {
+  return userStorageKey('kodshag-progress-v3');
+}
 
 function todayKey(): string {
   const d = new Date();
@@ -23,9 +26,19 @@ function yesterdayKey(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+function empty(): ProgressState {
+  return {
+    completed: [],
+    practiceDone: {},
+    examDone: {},
+    completedBlocks: [],
+    streak: 0,
+  };
+}
+
 export function loadProgress(): ProgressState {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(storageKey());
     if (!raw) return empty();
     const parsed = JSON.parse(raw) as ProgressState;
     return {
@@ -42,18 +55,8 @@ export function loadProgress(): ProgressState {
   }
 }
 
-function empty(): ProgressState {
-  return {
-    completed: [],
-    practiceDone: {},
-    examDone: {},
-    completedBlocks: [],
-    streak: 0,
-  };
-}
-
 export function saveProgress(state: ProgressState) {
-  localStorage.setItem(KEY, JSON.stringify(state));
+  localStorage.setItem(storageKey(), JSON.stringify(state));
 }
 
 export function markStudied(state: ProgressState): ProgressState {
