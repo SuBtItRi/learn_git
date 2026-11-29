@@ -1,6 +1,6 @@
 import { curriculum, findBlock } from '../data/curriculum';
 
-const KEY = 'kodshag-progress-v2';
+const KEY = 'kodshag-progress-v3';
 
 export type ProgressState = {
   completed: string[];
