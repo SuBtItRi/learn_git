@@ -1,0 +1,117 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { PracticeView } from '../components/PracticeView';
+import { TheoryView } from '../components/TheoryView';
+import { findLesson, nextLesson } from '../data/curriculum';
+import type { ProgressState } from '../lib/progress';
+
+type Props = {
+  progress: ProgressState;
+  onOpen: (moduleId: string, lessonId: string) => void;
+  onComplete: (moduleId: string, lessonId: string) => void;
+  onPractice: (lessonId: string, practiceId: string) => void;
+};
+
+export function Lesson({ progress, onOpen, onComplete, onPractice }: Props) {
+  const { moduleId = '', lessonId = '' } = useParams();
+  const found = findLesson(moduleId, lessonId);
+  const [tab, setTab] = useState<'theory' | 'practice'>('theory');
+
+  useEffect(() => {
+    setTab('theory');
+    if (found) onOpen(found.module.id, found.lesson.id);
+  }, [moduleId, lessonId]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (!found) {
+    return (
+      <div className="page-head">
+        <h1 className="display">Урок не найден</h1>
+        <Link className="btn btn-primary" to="/path">
+          К пути
+        </Link>
+      </div>
+    );
+  }
+
+  const { module, lesson } = found;
+  const donePractice = progress.practiceDone[lesson.id] ?? [];
+  const allPracticeDone =
+    lesson.practice.length > 0 &&
+    lesson.practice.every((p) => donePractice.includes(p.id));
+  const completed = progress.completed.includes(lesson.id);
+  const nxt = nextLesson(module.id, lesson.id);
+
+  return (
+    <>
+      <header className="page-head fade-up">
+        <div className="muted" style={{ fontSize: '0.9rem' }}>
+          {module.title}
+        </div>
+        <h1 className="display">{lesson.title}</h1>
+        <p className="muted" style={{ margin: 0 }}>
+          ~{lesson.minutes} мин · теория + практика
+        </p>
+      </header>
+
+      <div className="lesson-tabs">
+        <button
+          type="button"
+          className={`tab${tab === 'theory' ? ' active' : ''}`}
+          onClick={() => setTab('theory')}
+        >
+          Теория
+        </button>
+        <button
+          type="button"
+          className={`tab${tab === 'practice' ? ' active' : ''}`}
+          onClick={() => setTab('practice')}
+        >
+          Практика
+        </button>
+      </div>
+
+      {tab === 'theory' ? (
+        <TheoryView blocks={lesson.theory} />
+      ) : (
+        <PracticeView
+          items={lesson.practice}
+          doneIds={donePractice}
+          onSolved={(pid) => onPractice(lesson.id, pid)}
+        />
+      )}
+
+      <div className="lesson-nav">
+        {!completed ? (
+          <button
+            type="button"
+            className="btn btn-primary"
+            style={{ flex: 1 }}
+            onClick={() => {
+              if (!allPracticeDone && lesson.practice.length) {
+                setTab('practice');
+                return;
+              }
+              onComplete(module.id, lesson.id);
+            }}
+          >
+            {allPracticeDone || !lesson.practice.length
+              ? 'Отметить пройденным'
+              : 'Сначала практика'}
+          </button>
+        ) : nxt ? (
+          <Link
+            className="btn btn-primary"
+            style={{ flex: 1 }}
+            to={`/lesson/${nxt.module.id}/${nxt.lesson.id}`}
+          >
+            Следующий урок
+          </Link>
+        ) : (
+          <Link className="btn btn-primary" style={{ flex: 1 }} to="/path">
+            Путь пройден
+          </Link>
+        )}
+      </div>
+    </>
+  );
+}
