@@ -39,7 +39,7 @@ export const curriculum: Module[] = [
     id: 'html',
     title: 'HTML',
     subtitle: 'Каркас любой страницы',
-    accent: '#B01056',
+    accent: '#C45C7A',
     lessons: [
       {
         id: 'html-1',
@@ -206,7 +206,7 @@ export const curriculum: Module[] = [
     id: 'css',
     title: 'CSS',
     subtitle: 'Внешний вид и раскладка',
-    accent: '#DB2777',
+    accent: '#D98AA3',
     lessons: [
       {
         id: 'css-1',
@@ -221,12 +221,12 @@ export const curriculum: Module[] = [
             type: 'code',
             label: 'Селектор → свойства',
             code: `h1 {
-  color: #B01056;
+  color: #C45C7A;
   font-size: 2rem;
 }
 
 .button {
-  background: #B01056;
+  background: #C45C7A;
   color: white;
   padding: 12px 20px;
 }`,
@@ -332,8 +332,8 @@ export const curriculum: Module[] = [
             type: 'code',
             label: 'Переменные + grid',
             code: `:root {
-  --bg: #FFF0F5;
-  --accent: #B01056;
+  --bg: #F7ECEF;
+  --accent: #C45C7A;
 }
 
 .gallery {
@@ -384,7 +384,7 @@ export const curriculum: Module[] = [
     id: 'js',
     title: 'JavaScript',
     subtitle: 'Логика и поведение',
-    accent: '#E11D48',
+    accent: '#A34460',
     lessons: [
       {
         id: 'js-1',
@@ -538,7 +538,7 @@ const left = lessons.filter((l) => !l.done);`,
     id: 'dom',
     title: 'DOM',
     subtitle: 'Страница как живой объект',
-    accent: '#BE185D',
+    accent: '#E8B7C6',
     lessons: [
       {
         id: 'dom-1',
@@ -617,7 +617,7 @@ btn.addEventListener('click', () => {
     id: 'react',
     title: 'React',
     subtitle: 'Современный UI',
-    accent: '#F472B6',
+    accent: '#C45C7A',
     lessons: [
       {
         id: 'react-1',
@@ -767,7 +767,7 @@ useEffect(() => {
     id: 'modern',
     title: 'Современно',
     subtitle: 'Инструменты 2025–2026',
-    accent: '#9F1239',
+    accent: '#8A6674',
     lessons: [
       {
         id: 'modern-1',

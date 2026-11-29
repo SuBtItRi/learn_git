@@ -7,50 +7,47 @@ export function Path({ progress }: { progress: ProgressState }) {
     <>
       <header className="page-head fade-up">
         <div className="brand-mark">Кодшаг</div>
-        <h1 className="display">Путь обучения</h1>
+        <h1>Путь обучения</h1>
         <p className="muted" style={{ margin: 0 }}>
-          Модули идут по порядку: от разметки до современного React-стека.
+          Модули как бенто-плитки: от разметки до современного React.
         </p>
       </header>
 
-      <div className="module-list section">
+      <div className="module-bento section">
         {curriculum.map((mod, mi) => {
           const doneCount = mod.lessons.filter((l) =>
             progress.completed.includes(l.id),
           ).length;
           const pct = Math.round((doneCount / mod.lessons.length) * 100);
+          const featured = mi % 3 === 0;
           return (
-            <div key={mod.id} className="fade-up" style={{ animationDelay: `${mi * 40}ms` }}>
-              <div
-                className="module-link"
-                style={{ ['--m-accent' as string]: mod.accent }}
-              >
-                <strong style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem' }}>
+            <article
+              key={mod.id}
+              className={`module-card fade-up${featured ? ' featured' : ''}`}
+              style={{ animationDelay: `${mi * 40}ms` }}
+            >
+              <div>
+                <h2 style={{ fontSize: '1.55rem', fontStyle: 'italic', margin: 0 }}>
                   {mod.title}
-                </strong>
-                <span className="meta">{mod.subtitle}</span>
-                <div className="progress-bar">
-                  <span style={{ width: `${pct}%` }} />
-                </div>
-                <span className="meta">
-                  {doneCount}/{mod.lessons.length} · {pct}%
-                </span>
+                </h2>
+                <p className="muted" style={{ margin: '6px 0 0' }}>
+                  {mod.subtitle}
+                </p>
               </div>
-              <div style={{ display: 'grid', gap: 8, marginTop: 8, paddingLeft: 8 }}>
+              <div className="progress-bar">
+                <span style={{ width: `${pct}%` }} />
+              </div>
+              <span className="muted" style={{ fontSize: '0.9rem' }}>
+                {doneCount}/{mod.lessons.length} · {pct}%
+              </span>
+              <div style={{ display: 'grid', gap: 8 }}>
                 {mod.lessons.map((lesson) => {
                   const done = progress.completed.includes(lesson.id);
                   return (
                     <Link
                       key={lesson.id}
                       to={`/lesson/${mod.id}/${lesson.id}`}
-                      className="panel"
-                      style={{
-                        padding: '12px 14px',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        gap: 12,
-                        alignItems: 'center',
-                      }}
+                      className="lesson-chip"
                     >
                       <span>
                         {lesson.title}
@@ -65,7 +62,7 @@ export function Path({ progress }: { progress: ProgressState }) {
                   );
                 })}
               </div>
-            </div>
+            </article>
           );
         })}
       </div>

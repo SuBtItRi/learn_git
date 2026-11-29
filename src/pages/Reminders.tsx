@@ -47,17 +47,19 @@ export function Reminders() {
     <>
       <header className="page-head fade-up">
         <div className="brand-mark">Кодшаг</div>
-        <h1 className="display">Напоминания</h1>
+        <h1>Напоминания</h1>
         <p className="muted" style={{ margin: 0 }}>
-          Короткий сигнал в выбранное время: открыл телефон — сделал урок.
+          Мягкий сигнал в выбранное время — открыл телефон и сделал урок.
         </p>
       </header>
 
-      <section className="section">
-        <div className="panel" style={{ display: 'grid', gap: 16 }}>
+      <section className="bento section">
+        <div className="tile tile-soft" style={{ display: 'grid', gap: 16 }}>
           <div className="toggle-row">
             <div>
-              <strong>Ежедневная учёба</strong>
+              <strong style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '1.2rem' }}>
+                Ежедневная учёба
+              </strong>
               <div className="muted" style={{ fontSize: '0.9rem' }}>
                 {settings.enabled ? 'Включено' : 'Выключено'}
               </div>
@@ -74,7 +76,7 @@ export function Reminders() {
           </div>
 
           <label className="field">
-            <span>Время (твой часовой пояс устройства)</span>
+            <span>Время</span>
             <input
               type="time"
               value={formatTime(settings.hour, settings.minute)}
@@ -102,11 +104,11 @@ export function Reminders() {
           {status ? <p style={{ margin: 0 }}>{status}</p> : null}
         </div>
 
-        <div className="panel">
-          <p style={{ marginTop: 0 }}>
-            Уведомления работают через браузер. Чтобы они доходили стабильнее: добавь Кодшаг на
-            домашний экран и не закрывай вкладку насовсем в день учёбы. Push без сервера на вебе
-            ограничен — мы планируем локальные напоминания в выбранное время.
+        <div className="tile">
+          <h3 style={{ fontStyle: 'italic', fontSize: '1.25rem' }}>Как это работает</h3>
+          <p className="muted" style={{ marginTop: 0 }}>
+            Уведомления через браузер. Для стабильности добавь Кодшаг на домашний экран. Без
+            сервера push ограничен — планируем локальные напоминания на выбранное время.
           </p>
         </div>
       </section>
