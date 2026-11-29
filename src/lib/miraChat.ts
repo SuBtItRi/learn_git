@@ -28,13 +28,84 @@ function hasAny(t: string, words: string[]) {
   return words.some((w) => t.includes(w));
 }
 
+/** Keyboard smash / empty meaning — do not treat as lesson progress. */
+export function isNonsense(raw: string): boolean {
+  const t = norm(raw);
+  if (!t) return true;
+  const letters = t.replace(/[^a-zа-я]/gi, '');
+  if (letters.length < 2) return true;
+  if (/^(.)\1{3,}$/i.test(letters)) return true;
+  if (letters.length >= 4 && new Set(letters).size <= 2) return true;
+
+  const meaningful = hasAny(t, [
+    'привет',
+    'здравств',
+    'пока',
+    'устал',
+    'устала',
+    'груст',
+    'плох',
+    'тяжел',
+    'боюсь',
+    'волн',
+    'ошиб',
+    'баг',
+    'код',
+    'урок',
+    'практик',
+    'теори',
+    'не понима',
+    'сложно',
+    'трудн',
+    'помог',
+    'мотивац',
+    'лень',
+    'хочу',
+    'готов',
+    'готова',
+    'спасибо',
+    'похвал',
+    'горж',
+    'получил',
+    'дальше',
+    'совет',
+    'пауза',
+    'отдых',
+    'настроен',
+    'как дела',
+    'кто ты',
+    'мира',
+    'учи',
+    'програм',
+    'python',
+    'питон',
+    'задани',
+    'экзамен',
+    'страшно',
+    'скучно',
+    'рада',
+    'рад',
+    'люблю',
+    'поддержи',
+    'выговор',
+  ]);
+  if (meaningful) return false;
+
+  // No spaces, short random string
+  if (!t.includes(' ') && letters.length <= 16) return true;
+  // Only tiny tokens
+  const parts = t.split(' ').filter(Boolean);
+  if (parts.length >= 1 && parts.every((w) => w.length <= 2) && letters.length < 10) return true;
+  return false;
+}
+
 export function detectChatPhase(
   pathname: string,
   progress: ProgressState,
-  readyToday: boolean,
+  _readyToday?: boolean,
 ): ChatPhase {
   if (pathname.startsWith('/lesson/') || pathname.startsWith('/exam/')) return 'during';
-  if (readyToday || progress.completed.length > 0) return 'after';
+  if (progress.completed.length > 0) return 'after';
   return 'before';
 }
 
@@ -106,6 +177,15 @@ export function miraAiReply(
     return say('Напиши хоть пару слов — я слушаю.', 'care');
   }
 
+  if (isNonsense(userText)) {
+    const playful = [
+      `Хех, ${name}, это похоже на секретный код 😄 Напиши словами: как ты или что нужно.`,
+      'Я почти робот, но даже я не расшифровала 🙈 Давай по-человечески — настроение, урок, вопрос?',
+      'Приняла сигнал! Только без уроков это не связано — просто напиши, чем помочь.',
+    ];
+    return say(playful[Math.abs(t.length) % playful.length], 'happy');
+  }
+
   if (hasAny(t, ['привет', 'здравств', 'хей', 'hi', 'hello'])) {
     return say(`И тебе привет, ${name}! Я здесь. Что на душе?`, 'happy');
   }
@@ -163,7 +243,10 @@ export function miraAiReply(
         'happy',
       );
     }
-    return say('Открой «Путь» и первый доступный урок. Теория, потом практика — я подстрахую.', 'happy');
+    return say(
+      'Открой «Путь» и первый доступный урок. Теория, потом практика — я подстрахую.',
+      'happy',
+    );
   }
 
   if (hasAny(t, ['совет', 'как уч', 'как заниматься', 'план'])) {
@@ -192,25 +275,39 @@ export function miraAiReply(
   }
 
   if (opts.phase === 'before' && hasAny(t, ['готов', 'готова', 'начнем', 'начина', 'к уроку'])) {
-    return say('Тогда вперёд! Жми «К уроку» — я останусь рядом на случай, если понадоблюсь.', 'happy');
+    return say(
+      'Тогда вперёд! Жми «К уроку» — я останусь рядом на случай, если понадоблюсь.',
+      'happy',
+    );
   }
 
   if (opts.phase === 'after' && hasAny(t, ['ещё', 'еще', 'продолж', 'дальше урок'])) {
-    return say('Огонь! Можно брать следующий урок, пока горячо. Или отдохни 5 минут — и снова в путь.', 'happy');
+    return say(
+      'Огонь! Можно брать следующий урок, пока горячо. Или отдохни 5 минут — и снова в путь.',
+      'happy',
+    );
   }
 
-  // Soft generative-ish fallback from keywords length / phase
+  const afterLines =
+    opts.completedCount > 0
+      ? [
+          `Классно, что ты уже в пути, ${name}. Если хочется — расскажи, что откликнулось в последнем уроке.`,
+          'После урока можно выдохнуть. Если что-то осталось мутным — напиши, разложим по полочкам.',
+          'Хорошая работа. Я рядом, если хочется просто поболтать или получить пинок мотивации.',
+        ]
+      : [
+          `${name}, я рядом. Расскажи, что на уме — без оценок и без подсчёта уроков.`,
+          'Можно про настроение, код или просто «как дела». Я слушаю.',
+          'Напиши, что тебе сейчас нужно: поддержка, совет или толчок к уроку.',
+        ];
+
   const fallbacks: Record<ChatPhase, string[]> = {
     before: [
       `${name}, перед уроком нормально волноваться. Мы сделаем маленький шаг — и станет спокойнее.`,
       'Я рядом. Можешь писать коротко: «страшно», «лень», «готова» — я подхвачу.',
       'Давай без идеала: открыть урок уже победа. Я поддержу.',
     ],
-    after: [
-      `Ты уже сделала часть пути (${opts.completedCount} уроков в прогрессе) — это важно, ${name}.`,
-      'После урока можно выдохнуть. Если что-то осталось мутным — напиши, разложим по полочкам.',
-      'Хорошая работа. Я рядом, если хочется просто поболтать или получить пинок мотивации.',
-    ],
+    after: afterLines,
     during: [
       'Не торопись. Одна мысль за раз. Если покажешь, где застряла — помогу словами.',
       'Практика иногда злит — это ок. Сделай паузу на глоток воды и вернись к заданию.',
@@ -224,6 +321,6 @@ export function miraAiReply(
   };
 
   const list = fallbacks[opts.phase] ?? fallbacks.idle;
-  const idx = Math.abs(t.length + opts.completedCount) % list.length;
+  const idx = Math.abs(t.length + Math.max(0, opts.completedCount)) % list.length;
   return say(list[idx], 'care');
 }

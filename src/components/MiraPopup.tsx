@@ -383,9 +383,17 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
     session.step === 'postpone-today' || session.step === 'postpone-tomorrow';
 
   return (
-    <div className="mira-overlay" role="dialog" aria-modal="true" aria-label={`Диалог с ${teacherName}`}>
-      <div className="mira-stage fade-up">
-        <div className="mira-hero" data-emotion={session.emotion}>
+    <div
+      className={`mira-overlay${session.step === 'chat' ? ' mira-overlay-chat' : ''}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Диалог с ${teacherName}`}
+    >
+      <div className={`mira-stage fade-up${session.step === 'chat' ? ' mira-stage-chat' : ''}`}>
+        <div
+          className={`mira-hero${session.step === 'chat' ? ' mira-hero-chat' : ''}`}
+          data-emotion={session.emotion}
+        >
           <img key={portrait} src={portrait} alt={teacherName} className="mira-hero-img" />
         </div>
 
@@ -483,7 +491,7 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
                 )}
                 <button
                   type="button"
-                  className="btn btn-ghost"
+                  className="mira-chat-link"
                   onClick={() => {
                     patch({
                       step: 'ready',
@@ -492,7 +500,7 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
                     });
                   }}
                 >
-                  К выбору времени
+                  Отложить / выбрать время
                 </button>
               </div>
             </div>
