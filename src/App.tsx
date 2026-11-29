@@ -16,6 +16,7 @@ import { Home } from './pages/Home';
 import { Lesson } from './pages/Lesson';
 import { Path } from './pages/Path';
 import { Reminders } from './pages/Reminders';
+import { VerifyEmail } from './pages/VerifyEmail';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -28,14 +29,27 @@ function ScrollToTop() {
 export default function App() {
   const auth = useAuth();
   const { progress, completeLesson, markPractice, markExamPractice, rememberLesson, reload } =
-    useProgress(auth.user?.id ?? null);
+    useProgress(auth.user?.emailVerified ? auth.user.id : null);
 
   useEffect(() => {
-    if (!auth.user) return;
+    if (!auth.user?.emailVerified) return;
     void registerServiceWorker().then(() => {
       scheduleReminder(loadReminderSettings());
     });
-  }, [auth.user?.id]);
+  }, [auth.user?.id, auth.user?.emailVerified]);
+
+  if (!auth.ready) {
+    return (
+      <div className="app-shell app-shell-auth">
+        <div className="auth-screen">
+          <div className="auth-card tile">
+            <p className="brand-mark">Кодшаг</p>
+            <p className="muted">Загрузка…</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!auth.user) {
     return (
@@ -43,15 +57,30 @@ export default function App() {
         <Auth
           busy={auth.busy}
           error={auth.error}
-          onClearError={() => auth.setError('')}
-          onLogin={async (login, password) => {
-            const ok = await auth.login(login, password);
-            return ok;
+          info={auth.info}
+          configured={auth.configured}
+          onClearError={() => {
+            auth.setError('');
+            auth.setInfo('');
           }}
-          onRegister={async (login, password, displayName) => {
-            const ok = await auth.register(login, password, displayName);
-            return ok;
-          }}
+          onLogin={auth.login}
+          onRegister={auth.register}
+        />
+      </div>
+    );
+  }
+
+  if (!auth.user.emailVerified) {
+    return (
+      <div className="app-shell app-shell-auth">
+        <VerifyEmail
+          email={auth.user.email}
+          busy={auth.busy}
+          error={auth.error}
+          info={auth.info}
+          onResend={auth.resendVerify}
+          onCheck={auth.checkVerified}
+          onLogout={() => void auth.logout()}
         />
       </div>
     );
@@ -70,7 +99,7 @@ export default function App() {
             <Account
               user={auth.user}
               progress={progress}
-              onLogout={auth.logout}
+              onLogout={() => void auth.logout()}
               onRename={auth.rename}
               onImported={reload}
             />

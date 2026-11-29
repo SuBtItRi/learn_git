@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { syncProgressUp } from '../lib/cloudSync';
 import {
   completeLesson,
   loadProgress,
@@ -9,20 +10,22 @@ import {
   type ProgressState,
 } from '../lib/progress';
 
+const empty = (): ProgressState => ({
+  completed: [],
+  practiceDone: {},
+  examDone: {},
+  completedBlocks: [],
+  streak: 0,
+});
+
 export function useProgress(userId: string | null) {
   const [progress, setProgress] = useState<ProgressState>(() =>
-    userId ? loadProgress() : { completed: [], practiceDone: {}, examDone: {}, completedBlocks: [], streak: 0 },
+    userId ? loadProgress() : empty(),
   );
 
   useEffect(() => {
     if (!userId) {
-      setProgress({
-        completed: [],
-        practiceDone: {},
-        examDone: {},
-        completedBlocks: [],
-        streak: 0,
-      });
+      setProgress(empty());
       return;
     }
     setProgress(loadProgress());
@@ -31,6 +34,10 @@ export function useProgress(userId: string | null) {
   useEffect(() => {
     if (!userId) return;
     saveProgress(progress);
+    const t = window.setTimeout(() => {
+      void syncProgressUp(userId, progress);
+    }, 400);
+    return () => window.clearTimeout(t);
   }, [progress, userId]);
 
   return {

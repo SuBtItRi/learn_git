@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { curriculum } from '../data/curriculum';
 import { teacherName } from '../data/teacherTips';
 import type { AuthUser } from '../lib/auth';
+import { syncMiraUp } from '../lib/cloudSync';
 import {
   formatTime,
   loadReminderSettings,
@@ -74,7 +75,11 @@ export function MiraPopup({ progress, user, onRename, onMetMira }: Props) {
 
   useEffect(() => {
     saveMiraSession(session);
-  }, [session]);
+    const t = window.setTimeout(() => {
+      void syncMiraUp(user.id, session);
+    }, 500);
+    return () => window.clearTimeout(t);
+  }, [session, user.id]);
 
   const onLesson = location.pathname.startsWith('/lesson/');
   const onExam = location.pathname.startsWith('/exam/');

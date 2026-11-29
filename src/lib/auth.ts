@@ -1,193 +1,206 @@
+import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  reload,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+  type User,
+} from 'firebase/auth';
+import { pullCloudUserData, pushCloudUserData, syncDown } from './cloudSync';
+import { getFirebaseAuth, initFirebase, isFirebaseReady } from './firebase';
+import { setCurrentUserId } from './storageKeys';
+
 export type AuthUser = {
   id: string;
   login: string;
+  email: string;
   displayName: string;
-  salt: string;
-  hash: string;
-  createdAt: string;
-  /** Finished first Mira acquaintance dialogue */
+  emailVerified: boolean;
   metMira?: boolean;
   miraGoal?: string;
+  createdAt: string;
 };
-
-export type AuthState = {
-  users: AuthUser[];
-  sessionUserId: string | null;
-};
-
-const AUTH_KEY = 'kodshag-auth-v1';
-
-function emptyAuth(): AuthState {
-  return { users: [], sessionUserId: null };
-}
-
-export function loadAuth(): AuthState {
-  try {
-    const raw = localStorage.getItem(AUTH_KEY);
-    if (!raw) return emptyAuth();
-    const parsed = JSON.parse(raw) as AuthState;
-    return {
-      users: Array.isArray(parsed.users) ? parsed.users : [],
-      sessionUserId: parsed.sessionUserId ?? null,
-    };
-  } catch {
-    return emptyAuth();
-  }
-}
-
-function saveAuth(state: AuthState) {
-  localStorage.setItem(AUTH_KEY, JSON.stringify(state));
-}
-
-function toHex(buf: ArrayBuffer): string {
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-function fromHex(hex: string): Uint8Array {
-  const out = new Uint8Array(hex.length / 2);
-  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-  return out;
-}
-
-function randomSalt(): string {
-  const bytes = new Uint8Array(16);
-  crypto.getRandomValues(bytes);
-  return toHex(bytes.buffer);
-}
-
-function newId(): string {
-  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-  return `u-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
-async function hashPassword(password: string, saltHex: string): Promise<string> {
-  const enc = new TextEncoder();
-  const keyMaterial = await crypto.subtle.importKey(
-    'raw',
-    enc.encode(password),
-    'PBKDF2',
-    false,
-    ['deriveBits'],
-  );
-  const bits = await crypto.subtle.deriveBits(
-    {
-      name: 'PBKDF2',
-      salt: fromHex(saltHex) as BufferSource,
-      iterations: 120_000,
-      hash: 'SHA-256',
-    },
-    keyMaterial,
-    256,
-  );
-  return toHex(bits);
-}
-
-export function normalizeLogin(login: string): string {
-  return login.trim().toLowerCase();
-}
-
-export function getSessionUser(): AuthUser | null {
-  const auth = loadAuth();
-  if (!auth.sessionUserId) return null;
-  return auth.users.find((u) => u.id === auth.sessionUserId) ?? null;
-}
-
-export function isLoggedIn(): boolean {
-  return Boolean(getSessionUser());
-}
 
 export type AuthResult =
   | { ok: true; user: AuthUser }
   | { ok: false; error: string };
 
+let profileCache: Record<string, { metMira?: boolean; miraGoal?: string }> = {};
+
+function mapUser(user: User): AuthUser {
+  const extra = profileCache[user.uid] ?? {};
+  return {
+    id: user.uid,
+    login: user.email?.split('@')[0] ?? user.uid.slice(0, 8),
+    email: user.email ?? '',
+    displayName: user.displayName || user.email?.split('@')[0] || 'Ученица',
+    emailVerified: user.emailVerified,
+    metMira: extra.metMira,
+    miraGoal: extra.miraGoal,
+    createdAt: user.metadata.creationTime ?? new Date().toISOString(),
+  };
+}
+
+function friendlyError(code: string): string {
+  switch (code) {
+    case 'auth/email-already-in-use':
+      return 'Эта почта уже зарегистрирована';
+    case 'auth/invalid-email':
+      return 'Некорректный email';
+    case 'auth/weak-password':
+      return 'Пароль слишком простой (минимум 6 символов)';
+    case 'auth/user-not-found':
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'Неверный email или пароль';
+    case 'auth/too-many-requests':
+      return 'Слишком много попыток. Подожди немного';
+    case 'auth/network-request-failed':
+      return 'Нет сети. Проверь интернет';
+    default:
+      return 'Не получилось. Попробуй ещё раз';
+  }
+}
+
+export async function ensureFirebase(): Promise<boolean> {
+  return initFirebase();
+}
+
+export function firebaseConfigured(): boolean {
+  return isFirebaseReady();
+}
+
+export function subscribeAuth(cb: (user: AuthUser | null) => void): () => void {
+  const auth = getFirebaseAuth();
+  return onAuthStateChanged(auth, async (fbUser) => {
+    if (!fbUser) {
+      setCurrentUserId(null);
+      cb(null);
+      return;
+    }
+    setCurrentUserId(fbUser.uid);
+    try {
+      await syncDown(fbUser.uid);
+      const data = await pullCloudUserData(fbUser.uid);
+      if (data) {
+        profileCache[fbUser.uid] = {
+          metMira: data.metMira,
+          miraGoal: data.miraGoal,
+        };
+      }
+    } catch {
+      /* local only */
+    }
+    cb(mapUser(fbUser));
+  });
+}
+
 export async function registerAccount(
-  loginRaw: string,
+  emailRaw: string,
   password: string,
   displayName?: string,
 ): Promise<AuthResult> {
-  const login = normalizeLogin(loginRaw);
-  if (login.length < 3) return { ok: false, error: 'Логин минимум 3 символа' };
-  if (!/^[a-z0-9._-]+$/i.test(login)) {
-    return { ok: false, error: 'Логин: только буквы, цифры, . _ -' };
+  const email = emailRaw.trim().toLowerCase();
+  if (!email.includes('@')) return { ok: false, error: 'Введи настоящий email' };
+  if (password.length < 6) return { ok: false, error: 'Пароль минимум 6 символов' };
+
+  try {
+    const auth = getFirebaseAuth();
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    const name = (displayName?.trim() || email.split('@')[0]).slice(0, 40);
+    await updateProfile(cred.user, { displayName: name });
+    await sendEmailVerification(cred.user);
+    setCurrentUserId(cred.user.uid);
+    profileCache[cred.user.uid] = { metMira: false };
+    await pushCloudUserData(cred.user.uid, {
+      displayName: name,
+      metMira: false,
+    });
+    return { ok: true, user: mapUser(cred.user) };
+  } catch (e) {
+    const code = (e as { code?: string }).code ?? '';
+    return { ok: false, error: friendlyError(code) };
   }
-  if (password.length < 4) return { ok: false, error: 'Пароль минимум 4 символа' };
-
-  const auth = loadAuth();
-  if (auth.users.some((u) => u.login === login)) {
-    return { ok: false, error: 'Такой логин уже занят' };
-  }
-
-  const salt = randomSalt();
-  const hash = await hashPassword(password, salt);
-  const user: AuthUser = {
-    id: newId(),
-    login,
-    displayName: (displayName?.trim() || loginRaw.trim()).slice(0, 40),
-    salt,
-    hash,
-    createdAt: new Date().toISOString(),
-    metMira: false,
-  };
-
-  auth.users.push(user);
-  auth.sessionUserId = user.id;
-  saveAuth(auth);
-  return { ok: true, user };
 }
 
-export async function loginAccount(loginRaw: string, password: string): Promise<AuthResult> {
-  const login = normalizeLogin(loginRaw);
-  const auth = loadAuth();
-  const user = auth.users.find((u) => u.login === login);
-  if (!user) return { ok: false, error: 'Неверный логин или пароль' };
-
-  const hash = await hashPassword(password, user.salt);
-  if (hash !== user.hash) return { ok: false, error: 'Неверный логин или пароль' };
-
-  auth.sessionUserId = user.id;
-  saveAuth(auth);
-  return { ok: true, user };
+export async function loginAccount(emailRaw: string, password: string): Promise<AuthResult> {
+  const email = emailRaw.trim().toLowerCase();
+  try {
+    const auth = getFirebaseAuth();
+    const cred = await signInWithEmailAndPassword(auth, email, password);
+    await reload(cred.user);
+    setCurrentUserId(cred.user.uid);
+    if (cred.user.emailVerified) {
+      await syncDown(cred.user.uid);
+      const data = await pullCloudUserData(cred.user.uid);
+      if (data) {
+        profileCache[cred.user.uid] = {
+          metMira: data.metMira,
+          miraGoal: data.miraGoal,
+        };
+      }
+    }
+    return { ok: true, user: mapUser(cred.user) };
+  } catch (e) {
+    const code = (e as { code?: string }).code ?? '';
+    return { ok: false, error: friendlyError(code) };
+  }
 }
 
-export function logoutAccount() {
-  const auth = loadAuth();
-  auth.sessionUserId = null;
-  saveAuth(auth);
+export async function logoutAccount() {
+  setCurrentUserId(null);
+  await signOut(getFirebaseAuth());
+}
+
+export async function resendVerificationEmail(): Promise<{ ok: true } | { ok: false; error: string }> {
+  const user = getFirebaseAuth().currentUser;
+  if (!user) return { ok: false, error: 'Нет сессии' };
+  try {
+    await sendEmailVerification(user);
+    return { ok: true };
+  } catch (e) {
+    const code = (e as { code?: string }).code ?? '';
+    return { ok: false, error: friendlyError(code) };
+  }
+}
+
+export async function refreshEmailVerification(): Promise<AuthUser | null> {
+  const user = getFirebaseAuth().currentUser;
+  if (!user) return null;
+  await reload(user);
+  setCurrentUserId(user.uid);
+  if (user.emailVerified) {
+    await syncDown(user.uid);
+  }
+  return mapUser(user);
+}
+
+export function getSessionUser(): AuthUser | null {
+  if (!isFirebaseReady()) return null;
+  const user = getFirebaseAuth().currentUser;
+  return user ? mapUser(user) : null;
 }
 
 export function updateDisplayName(displayName: string): AuthUser | null {
-  const auth = loadAuth();
-  if (!auth.sessionUserId) return null;
-  const user = auth.users.find((u) => u.id === auth.sessionUserId);
+  const user = getFirebaseAuth().currentUser;
   if (!user) return null;
-  user.displayName = displayName.trim().slice(0, 40) || user.login;
-  saveAuth(auth);
-  return user;
+  const name = displayName.trim().slice(0, 40) || user.email?.split('@')[0] || 'Ученица';
+  void updateProfile(user, { displayName: name });
+  void pushCloudUserData(user.uid, { displayName: name });
+  const mapped = mapUser(user);
+  return { ...mapped, displayName: name };
 }
 
 export function markMetMira(goal?: string): AuthUser | null {
-  const auth = loadAuth();
-  if (!auth.sessionUserId) return null;
-  const user = auth.users.find((u) => u.id === auth.sessionUserId);
+  const user = getFirebaseAuth().currentUser;
   if (!user) return null;
-  user.metMira = true;
-  if (goal) user.miraGoal = goal;
-  saveAuth(auth);
-  return user;
-}
-
-export function patchSessionUser(partial: Partial<AuthUser>): AuthUser | null {
-  const auth = loadAuth();
-  if (!auth.sessionUserId) return null;
-  const user = auth.users.find((u) => u.id === auth.sessionUserId);
-  if (!user) return null;
-  Object.assign(user, partial);
-  saveAuth(auth);
-  return user;
-}
-
-export function userStorageKey(base: string, userId?: string | null): string {
-  const id = userId ?? getSessionUser()?.id;
-  if (!id) return base;
-  return `kodshag-u-${id}-${base.replace(/^kodshag-/, '')}`;
+  profileCache[user.uid] = {
+    ...(profileCache[user.uid] ?? {}),
+    metMira: true,
+    miraGoal: goal,
+  };
+  void pushCloudUserData(user.uid, { metMira: true, miraGoal: goal });
+  return mapUser(user);
 }

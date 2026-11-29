@@ -1,4 +1,4 @@
-import { userStorageKey } from './auth';
+import { userStorageKey } from './storageKeys';
 
 const LAST_FIRED_KEY = 'kodshag-reminder-last-fired-v1';
 

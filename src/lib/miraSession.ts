@@ -1,4 +1,5 @@
-import { userStorageKey, type AuthUser } from './auth';
+import type { AuthUser } from './auth';
+import { userStorageKey } from './storageKeys';
 
 export type MiraEmotion = 'neutral' | 'happy' | 'sad' | 'care';
 

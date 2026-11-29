@@ -1,5 +1,5 @@
 import { curriculum, findBlock } from '../data/curriculum';
-import { userStorageKey } from './auth';
+import { userStorageKey } from './storageKeys';
 
 export type ProgressState = {
   completed: string[];

@@ -26,7 +26,7 @@ export function Account({ user, progress, onLogout, onRename, onImported }: Prop
   }
 
   function downloadBackup() {
-    const backup = exportCurrentAccountBackup();
+    const backup = exportCurrentAccountBackup(user.login, user.displayName);
     if (!backup) {
       setStatus('Не удалось создать бэкап');
       return;
@@ -64,7 +64,7 @@ export function Account({ user, progress, onLogout, onRename, onImported }: Prop
         <div className="brand-mark">Аккаунт</div>
         <h1>{user.displayName}</h1>
         <p className="muted" style={{ margin: 0 }}>
-          Логин: @{user.login}
+          {user.email || `@${user.login}`}
         </p>
       </header>
 
@@ -93,8 +93,8 @@ export function Account({ user, progress, onLogout, onRename, onImported }: Prop
       <div className="tile">
         <h2 style={{ fontSize: '1.25rem', fontStyle: 'italic' }}>Перенос на другое устройство</h2>
         <p className="muted" style={{ margin: '8px 0 12px' }}>
-          Прогресс хранится в аккаунте на этом устройстве. Чтобы перенести — скачай бэкап и
-          импортируй после входа на новом.
+          Прогресс синхронизируется с облаком после входа по почте. Бэкап — запасной способ
+          переноса.
         </p>
         <div className="cta-row">
           <button type="button" className="btn btn-primary" onClick={downloadBackup}>

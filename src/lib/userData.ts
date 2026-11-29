@@ -1,7 +1,8 @@
-import { getSessionUser, userStorageKey } from './auth';
-import { defaultMiraSession, type MiraSession } from './miraSession';
+import type { MiraSession } from './miraSession';
+import { defaultMiraSession } from './miraSession';
 import type { ReminderSettings } from './notifications';
 import type { ProgressState } from './progress';
+import { getCurrentUserId, userStorageKey } from './storageKeys';
 
 const PROGRESS_BASE = 'kodshag-progress-v3';
 const MIRA_BASE = 'kodshag-mira-session-v2';
@@ -78,7 +79,6 @@ export function saveUserReminders(settings: ReminderSettings, userId?: string | 
   localStorage.setItem(remindersKey(userId), JSON.stringify(settings));
 }
 
-/** Move anonymous/legacy data into a freshly created account once. */
 export function migrateLegacyDataToUser(userId: string) {
   const map: Array<[string, string]> = [
     [PROGRESS_BASE, progressKey(userId)],
@@ -103,25 +103,28 @@ export type AccountBackup = {
   reminders: ReminderSettings;
 };
 
-export function exportCurrentAccountBackup(): AccountBackup | null {
-  const user = getSessionUser();
-  if (!user) return null;
+export function exportCurrentAccountBackup(
+  login: string,
+  displayName: string,
+): AccountBackup | null {
+  const uid = getCurrentUserId();
+  if (!uid) return null;
   return {
     version: 1,
     exportedAt: new Date().toISOString(),
-    login: user.login,
-    displayName: user.displayName,
-    progress: loadUserProgress(user.id),
-    mira: loadUserMira(user.id),
-    reminders: loadUserReminders(user.id),
+    login,
+    displayName,
+    progress: loadUserProgress(uid),
+    mira: loadUserMira(uid),
+    reminders: loadUserReminders(uid),
   };
 }
 
 export function importAccountBackup(
   backup: AccountBackup,
 ): { ok: true } | { ok: false; error: string } {
-  const user = getSessionUser();
-  if (!user) return { ok: false, error: 'Нужно войти в аккаунт' };
+  const uid = getCurrentUserId();
+  if (!uid) return { ok: false, error: 'Нужно войти в аккаунт' };
   if (!backup || backup.version !== 1) return { ok: false, error: 'Неверный файл бэкапа' };
   if (!backup.progress) return { ok: false, error: 'В файле нет прогресса' };
 
@@ -135,9 +138,9 @@ export function importAccountBackup(
       streak: backup.progress.streak ?? 0,
       lastStudyDate: backup.progress.lastStudyDate,
     },
-    user.id,
+    uid,
   );
-  if (backup.mira) saveUserMira({ ...defaultMiraSession(), ...backup.mira }, user.id);
-  if (backup.reminders) saveUserReminders(backup.reminders, user.id);
+  if (backup.mira) saveUserMira({ ...defaultMiraSession(), ...backup.mira }, uid);
+  if (backup.reminders) saveUserReminders(backup.reminders, uid);
   return { ok: true };
 }

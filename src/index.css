@@ -374,6 +374,28 @@ button {
   display: grid;
 }
 
+.auth-steps {
+  margin: 8px 0 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 8px;
+  color: var(--ink);
+  line-height: 1.45;
+  font-size: 0.95rem;
+}
+
+.auth-steps a {
+  color: var(--brand-deep);
+  text-decoration: underline;
+}
+
+.auth-steps code {
+  font-size: 0.85em;
+  background: var(--fill-soft);
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+
 .nav-item {
   display: grid;
   place-items: center;
