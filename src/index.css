@@ -958,16 +958,10 @@ button {
   max-width: 100%;
 }
 
-/* Compact Mira leaves room; do not shrink the whole shell heavily */
-body[data-mira-fab='compact'] .theory,
-body[data-mira-fab='compact'] .practice {
-  padding-right: 4.5rem;
-}
-
-body[data-mira-fab='full'] .theory,
-body[data-mira-fab='full'] .practice,
-body[data-mira-fab='full'] .page-head {
-  padding-right: min(7rem, 38vw);
+/* Small circular Mira — slight inset so text doesn't sit under it */
+body[data-mira-fab] .theory,
+body[data-mira-fab] .practice {
+  padding-right: 4.25rem;
 }
 
 .theory-foot {
@@ -1608,65 +1602,46 @@ body[data-mira-fab='full'] .page-head {
 
 .mira-fab {
   position: fixed;
-  right: max(8px, calc(50% - (var(--shell-max) / 2) + 8px));
-  bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom));
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(var(--nav-h) + 12px + env(safe-area-inset-bottom));
   z-index: 70;
-  width: var(--mira-fab-w);
-  height: var(--mira-fab-h);
+  width: 64px;
+  height: 64px;
   padding: 0;
-  border: none;
-  border-radius: 0;
-  overflow: visible;
-  background: transparent;
-  box-shadow: none;
-  animation: mira-bob 3.6s ease-in-out infinite;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  overflow: hidden;
+  background: rgba(255, 248, 250, 0.95);
+  box-shadow: 0 8px 20px rgba(74, 45, 56, 0.18);
+  animation: none;
   pointer-events: auto;
 }
 
-/* On lessons: small avatar so theory stays readable */
+/* Alias kept for older class hooks */
 .mira-fab-compact {
-  width: 72px;
-  height: 72px;
-  border-radius: 999px;
-  overflow: hidden;
-  background: rgba(255, 248, 250, 0.92);
-  border: 1.5px solid var(--line);
-  box-shadow: 0 8px 20px rgba(74, 45, 56, 0.18);
-  animation: none;
-  bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom));
-}
-
-.mira-fab-compact .mira-fab-img {
-  object-fit: cover;
-  object-position: top center;
-  transform: scale(1.15);
-  filter: none;
-}
-
-.mira-fab-compact .mira-fab-dot {
-  top: 4px;
-  right: 4px;
-  width: 10px;
-  height: 10px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
 }
 
 .mira-fab-img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  object-position: bottom center;
+  object-fit: cover;
+  object-position: top center;
   display: block;
   background: transparent;
-  filter: drop-shadow(0 10px 18px rgba(74, 45, 56, 0.25));
+  transform: scale(1.12);
+  filter: none;
 }
 
 .mira-fab-dot {
   position: absolute;
-  top: 8%;
-  right: 12%;
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
+  top: 4px;
+  right: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
   background: var(--brand);
   border: 2px solid #fff8fa;
 }
@@ -2132,11 +2107,14 @@ body[data-mira-fab='full'] .page-head {
     font-size: 1.05rem;
   }
 
-  .mira-fab {
-    right: max(24px, calc(50% - (var(--shell-max) / 2) + 24px));
-    bottom: 28px;
-    width: 210px;
-    height: 240px;
+  .mira-fab,
+  .mira-fab-compact {
+    right: 20px;
+    bottom: 20px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    overflow: hidden;
   }
 
   .mira-actions:has(.mira-choice):not(:has(.mira-time-picker)) {
