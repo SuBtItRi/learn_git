@@ -156,7 +156,7 @@ export async function showReminder(options?: {
   const title = options?.title ?? 'Кодшаг';
   const body = options?.body ?? 'Мира зовёт на урок. Открой Кодшаг — я жду.';
   const tag = options?.tag ?? 'kodshag-study';
-  const icon = absoluteAsset('favicon.svg');
+  const icon = absoluteAsset('icon-192.png');
 
   if (!notificationsSupported()) return 'unsupported';
   if (Notification.permission !== 'granted') return 'no-permission';
