@@ -8,6 +8,13 @@ import {
   type UserGender,
 } from '../lib/gender';
 import {
+  applyTheme,
+  loadTheme,
+  saveTheme,
+  THEME_OPTIONS,
+  type AppTheme,
+} from '../lib/theme';
+import {
   exportCurrentAccountBackup,
   importAccountBackup,
   type AccountBackup,
@@ -34,8 +41,16 @@ export function Account({
   const [name, setName] = useState(user.displayName);
   const [editingName, setEditingName] = useState(false);
   const [status, setStatus] = useState('');
+  const [theme, setTheme] = useState<AppTheme>(() => loadTheme());
   const fileRef = useRef<HTMLInputElement>(null);
   const gender = resolveGender(user.gender, loadStoredGender(user.id));
+
+  function pickTheme(next: AppTheme) {
+    setTheme(next);
+    saveTheme(next);
+    applyTheme(next);
+    setStatus(next === 'dark' ? 'Тёмно-розовая тема включена' : 'Светлая тема включена');
+  }
 
   function beginEditName() {
     setName(user.displayName);
@@ -177,6 +192,29 @@ export function Account({
             ))}
           </div>
         )}
+      </div>
+
+      <div className="tile">
+        <h2 style={{ fontSize: '1.25rem', fontStyle: 'italic' }}>Тема</h2>
+        <p className="muted" style={{ margin: '8px 0 12px' }}>
+          Светлая розовая или тёмно-розовый фон — как удобнее глазам.
+        </p>
+        <div className="theme-picker" role="group" aria-label="Тема оформления">
+          {THEME_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className={`theme-card${theme === opt.id ? ' active' : ''}${
+                opt.id === 'dark' ? ' theme-card-dark' : ' theme-card-light'
+              }`}
+              onClick={() => pickTheme(opt.id)}
+            >
+              <span className="theme-card-preview" aria-hidden="true" />
+              <span className="theme-card-label">{opt.label}</span>
+              <span className="theme-card-hint">{opt.hint}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="tile">
