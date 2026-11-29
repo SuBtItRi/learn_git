@@ -8,9 +8,7 @@ export type Practice = {
   options?: string[];
   answer?: string | string[];
   placeholder?: string;
-  /** Starting code in the mobile editor */
   starterCode?: string;
-  /** All these snippets must appear in the answer (case/space insensitive) */
   mustInclude?: string[];
 };
 
@@ -28,10 +26,17 @@ export type TheoryBlock =
   | { type: 'code'; label?: string; code: string }
   | { type: 'list'; items: string[] };
 
-export type Module = {
+/** @deprecated use Block; kept for gradual rename */
+export type Module = Block;
+
+export type Block = {
   id: string;
   title: string;
   subtitle: string;
   accent: string;
+  /** Short goal of the block */
+  goal: string;
   lessons: Lesson[];
+  /** Final test — must pass to unlock the next block */
+  exam: Practice[];
 };

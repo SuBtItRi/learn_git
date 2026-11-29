@@ -351,6 +351,15 @@ button {
   border-color: transparent;
 }
 
+.module-card.locked {
+  opacity: 0.72;
+  background: rgba(255, 248, 250, 0.55);
+}
+
+.locked-chip {
+  opacity: 0.55;
+}
+
 .lesson-chip {
   display: flex;
   justify-content: space-between;

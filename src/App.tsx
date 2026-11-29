@@ -7,6 +7,7 @@ import {
   registerServiceWorker,
   scheduleReminder,
 } from './lib/notifications';
+import { Exam } from './pages/Exam';
 import { Home } from './pages/Home';
 import { Lesson } from './pages/Lesson';
 import { Path } from './pages/Path';
@@ -21,7 +22,8 @@ function ScrollToTop() {
 }
 
 export default function App() {
-  const { progress, completeLesson, markPractice, rememberLesson } = useProgress();
+  const { progress, completeLesson, markPractice, markExamPractice, rememberLesson } =
+    useProgress();
 
   useEffect(() => {
     void registerServiceWorker().then(() => {
@@ -46,6 +48,10 @@ export default function App() {
               onPractice={markPractice}
             />
           }
+        />
+        <Route
+          path="/exam/:blockId"
+          element={<Exam progress={progress} onExamPractice={markExamPractice} />}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

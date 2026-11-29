@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { PracticeView } from '../components/PracticeView';
 import { TheoryView } from '../components/TheoryView';
 import { findLesson, nextLesson } from '../data/curriculum';
-import type { ProgressState } from '../lib/progress';
+import {
+  isBlockLessonsComplete,
+  isBlockUnlocked,
+  type ProgressState,
+} from '../lib/progress';
 
 type Props = {
   progress: ProgressState;
@@ -19,7 +23,9 @@ export function Lesson({ progress, onOpen, onComplete, onPractice }: Props) {
 
   useEffect(() => {
     setTab('theory');
-    if (found) onOpen(found.module.id, found.lesson.id);
+    if (found && isBlockUnlocked(progress, found.module.id)) {
+      onOpen(found.module.id, found.lesson.id);
+    }
   }, [moduleId, lessonId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!found) {
@@ -27,10 +33,14 @@ export function Lesson({ progress, onOpen, onComplete, onPractice }: Props) {
       <div className="page-head">
         <h1 className="display">Урок не найден</h1>
         <Link className="btn btn-primary" to="/path">
-          К пути
+          К программе
         </Link>
       </div>
     );
+  }
+
+  if (!isBlockUnlocked(progress, found.module.id)) {
+    return <Navigate to="/path" replace />;
   }
 
   const { module, lesson } = found;
@@ -40,6 +50,17 @@ export function Lesson({ progress, onOpen, onComplete, onPractice }: Props) {
     lesson.practice.every((p) => donePractice.includes(p.id));
   const completed = progress.completed.includes(lesson.id);
   const nxt = nextLesson(module.id, lesson.id);
+  const blockLessonsDone = isBlockLessonsComplete(
+    {
+      ...progress,
+      completed: completed
+        ? progress.completed
+        : allPracticeDone
+          ? [...progress.completed, lesson.id]
+          : progress.completed,
+    },
+    module.id,
+  );
 
   return (
     <>
@@ -106,9 +127,13 @@ export function Lesson({ progress, onOpen, onComplete, onPractice }: Props) {
           >
             Следующий урок
           </Link>
+        ) : blockLessonsDone || isBlockLessonsComplete(progress, module.id) ? (
+          <Link className="btn btn-primary" style={{ flex: 1 }} to={`/exam/${module.id}`}>
+            К экзамену блока
+          </Link>
         ) : (
           <Link className="btn btn-primary" style={{ flex: 1 }} to="/path">
-            Путь пройден
+            К программе
           </Link>
         )}
       </div>

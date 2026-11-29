@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   completeLesson,
   loadProgress,
+  markExamPractice,
   markPractice,
   saveProgress,
   setLastLesson,
@@ -22,6 +23,9 @@ export function useProgress() {
     },
     markPractice(lessonId: string, practiceId: string) {
       setProgress((p) => markPractice(p, lessonId, practiceId));
+    },
+    markExamPractice(blockId: string, practiceId: string) {
+      setProgress((p) => markExamPractice(p, blockId, practiceId));
     },
     rememberLesson(moduleId: string, lessonId: string) {
       setProgress((p) => setLastLesson(p, moduleId, lessonId));
