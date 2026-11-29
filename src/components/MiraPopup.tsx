@@ -367,11 +367,13 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
     return (
       <button
         type="button"
-        className={`mira-fab${compactFab ? ' mira-fab-compact' : ''}`}
+        className="mira-fab"
         onClick={reopen}
         aria-label={`Открыть диалог с ${teacherName}`}
       >
-        <img src={portrait} alt="" className="mira-fab-img" />
+        <span className="mira-fab-clip">
+          <img src={portrait} alt="" className="mira-fab-img" />
+        </span>
         {session.step === 'minimized' && !hideExpanded && (
           <span className="mira-fab-dot" aria-hidden="true" />
         )}

@@ -126,12 +126,12 @@ button {
   padding:
     max(14px, env(safe-area-inset-top))
     max(var(--page-pad-x), env(safe-area-inset-right))
-    calc(var(--nav-h) + 22px + env(safe-area-inset-bottom))
+    calc(var(--nav-h) + 36px + env(safe-area-inset-bottom))
     max(var(--page-pad-x), env(safe-area-inset-left));
   overflow-x: hidden;
 }
 
-.app-shell > * {
+.app-shell > *:not(.bottom-nav):not(.mira-fab):not(.mira-overlay) {
   min-width: 0;
   max-width: 100%;
 }
@@ -1721,18 +1721,29 @@ body[data-mira-fab] .practice {
   padding: 0;
   border: 1.5px solid var(--line);
   border-radius: 50%;
-  overflow: hidden;
-  background: var(--panel-soft);
-  box-shadow: 0 8px 20px var(--shadow);
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
   animation: none;
   pointer-events: auto;
 }
 
-/* Alias kept for older class hooks */
+/* Inner clip — Safari often ignores overflow:hidden on <button> */
+.mira-fab-clip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--panel-soft);
+  border: 1.5px solid var(--line);
+  box-shadow: 0 8px 20px var(--shadow);
+  clip-path: circle(50%);
+}
+
 .mira-fab-compact {
   width: 64px;
   height: 64px;
-  border-radius: 50%;
 }
 
 .mira-fab-img {
@@ -1742,19 +1753,20 @@ body[data-mira-fab] .practice {
   object-position: top center;
   display: block;
   background: transparent;
-  transform: scale(1.12);
+  transform: scale(1.08);
   filter: none;
 }
 
 .mira-fab-dot {
   position: absolute;
-  top: 4px;
-  right: 4px;
+  top: 2px;
+  right: 2px;
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: var(--brand);
   border: 2px solid var(--surface);
+  z-index: 1;
 }
 
 @keyframes mira-emotion-in {
@@ -2224,8 +2236,6 @@ body[data-mira-fab] .practice {
     bottom: 20px;
     width: 56px;
     height: 56px;
-    border-radius: 50%;
-    overflow: hidden;
   }
 
   .mira-actions:has(.mira-choice):not(:has(.mira-time-picker)) {
