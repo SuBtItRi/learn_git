@@ -29,6 +29,9 @@ export function useProgress(userId: string | null) {
       return;
     }
     setProgress(loadProgress());
+    const onCloud = () => setProgress(loadProgress());
+    window.addEventListener('kodshag-cloud-synced', onCloud);
+    return () => window.removeEventListener('kodshag-cloud-synced', onCloud);
   }, [userId]);
 
   useEffect(() => {

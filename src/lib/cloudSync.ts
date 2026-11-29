@@ -52,19 +52,21 @@ export async function pushCloudUserData(
 }
 
 /** Hydrate local cache from cloud (or keep local if cloud empty). */
-export async function syncDown(uid: string) {
+export async function syncDown(uid: string): Promise<CloudBundle | null> {
   const cloud = await pullCloudUserData(uid);
   if (!cloud) {
-    await pushCloudUserData(uid, {
+    const seed = {
       progress: loadUserProgress(uid),
       mira: loadUserMira(uid),
       reminders: loadUserReminders(uid),
-    });
-    return;
+    };
+    void pushCloudUserData(uid, seed).catch(() => undefined);
+    return null;
   }
   if (cloud.progress) saveUserProgress(cloud.progress, uid);
   if (cloud.mira) saveUserMira(cloud.mira, uid);
   if (cloud.reminders) saveUserReminders(cloud.reminders, uid);
+  return cloud;
 }
 
 export async function syncProgressUp(uid: string, progress: ProgressState) {

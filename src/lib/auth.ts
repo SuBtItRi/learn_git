@@ -8,7 +8,7 @@ import {
   updateProfile,
   type User,
 } from 'firebase/auth';
-import { pullCloudUserData, pushCloudUserData, syncDown } from './cloudSync';
+import { pushCloudUserData, syncDown } from './cloudSync';
 import { getFirebaseAuth, initFirebase, isFirebaseReady } from './firebase';
 import type { UserGender } from './gender';
 import {
@@ -105,25 +105,31 @@ export function firebaseConfigured(): boolean {
 
 export function subscribeAuth(cb: (user: AuthUser | null) => void): () => void {
   const auth = getFirebaseAuth();
-  return onAuthStateChanged(auth, async (fbUser) => {
+  return onAuthStateChanged(auth, (fbUser) => {
     if (!fbUser) {
       setCurrentUserId(null);
       cb(null);
       return;
     }
     setCurrentUserId(fbUser.uid);
-    try {
-      await syncDown(fbUser.uid);
-      const data = await pullCloudUserData(fbUser.uid);
-      applyProfile(fbUser.uid, {
-        metMira: data?.metMira,
-        miraGoal: data?.miraGoal,
-        gender: data?.gender,
-      });
-    } catch {
-      applyProfile(fbUser.uid, {});
-    }
+    // Show the app immediately from local profile — don't wait on Firestore.
+    applyProfile(fbUser.uid, {});
     cb(mapUser(fbUser));
+
+    void (async () => {
+      try {
+        const data = await syncDown(fbUser.uid);
+        applyProfile(fbUser.uid, {
+          metMira: data?.metMira,
+          miraGoal: data?.miraGoal,
+          gender: data?.gender,
+        });
+        cb(mapUser(fbUser));
+        window.dispatchEvent(new Event('kodshag-cloud-synced'));
+      } catch {
+        /* keep local session */
+      }
+    })();
   });
 }
 
@@ -163,13 +169,17 @@ export async function loginAccount(emailRaw: string, password: string): Promise<
     await reload(cred.user);
     setCurrentUserId(cred.user.uid);
     if (cred.user.emailVerified) {
-      await syncDown(cred.user.uid);
-      const data = await pullCloudUserData(cred.user.uid);
-      applyProfile(cred.user.uid, {
-        metMira: data?.metMira,
-        miraGoal: data?.miraGoal,
-        gender: data?.gender,
-      });
+      applyProfile(cred.user.uid, {});
+      try {
+        const data = await syncDown(cred.user.uid);
+        applyProfile(cred.user.uid, {
+          metMira: data?.metMira,
+          miraGoal: data?.miraGoal,
+          gender: data?.gender,
+        });
+      } catch {
+        /* local only */
+      }
     }
     return { ok: true, user: mapUser(cred.user) };
   } catch (e) {

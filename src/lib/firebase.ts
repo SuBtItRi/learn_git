@@ -40,7 +40,7 @@ function fromEnv(): FirebaseWebConfig | null {
 async function fromPublicFile(): Promise<FirebaseWebConfig | null> {
   try {
     const base = import.meta.env.BASE_URL || '/';
-    const res = await fetch(`${base}firebase-config.json`, { cache: 'no-store' });
+    const res = await fetch(`${base}firebase-config.json`, { cache: 'force-cache' });
     if (!res.ok) return null;
     const json = (await res.json()) as Partial<FirebaseWebConfig>;
     if (!json.apiKey || !json.authDomain || !json.projectId || !json.appId) return null;
