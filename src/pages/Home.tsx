@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
+import { TeacherMira } from '../components/TeacherMira';
 import { curriculum, totalLessonCount } from '../data/curriculum';
+import { tipForProgress } from '../data/teacherTips';
 import type { ProgressState } from '../lib/progress';
 
 export function Home({ progress }: { progress: ProgressState }) {
@@ -9,9 +11,14 @@ export function Home({ progress }: { progress: ProgressState }) {
   const continueTo = last
     ? `/lesson/${last.moduleId}/${last.lessonId}`
     : `/lesson/${curriculum[0].id}/${curriculum[0].lessons[0].id}`;
-  const nextModule = curriculum.find((m) =>
-    m.lessons.some((l) => !progress.completed.includes(l.id)),
-  ) ?? curriculum[0];
+  const nextModule =
+    curriculum.find((m) => m.lessons.some((l) => !progress.completed.includes(l.id))) ??
+    curriculum[0];
+  const tip = tipForProgress(done, total);
+  const codeLessons = curriculum.reduce(
+    (n, m) => n + m.lessons.filter((l) => l.practice.some((p) => p.kind === 'code')).length,
+    0,
+  );
 
   return (
     <div className="bento-hero fade-up">
@@ -20,8 +27,8 @@ export function Home({ progress }: { progress: ProgressState }) {
         <p className="lede" style={{ marginTop: 10 }}>
           Frontend с телефона, без воды
         </p>
-        <p className="muted" style={{ margin: '10px 0 0', maxWidth: '28ch' }}>
-          Теория для новичков и практика сразу после — HTML, CSS, JS, React.
+        <p className="muted" style={{ margin: '10px 0 0', maxWidth: '30ch' }}>
+          {total} уроков · теория простыми словами · практика, где код пишешь сама
         </p>
         <div className="cta-row">
           <Link className="btn btn-primary" to={continueTo}>
@@ -33,7 +40,7 @@ export function Home({ progress }: { progress: ProgressState }) {
         </div>
       </div>
 
-      <div className="tile tile-visual" aria-hidden="true" />
+      <TeacherMira tip={tip} />
 
       <div className="tile-grid-2">
         <div className="tile">
@@ -51,10 +58,17 @@ export function Home({ progress }: { progress: ProgressState }) {
         </div>
       </div>
 
+      <div className="tile">
+        <h3 style={{ fontStyle: 'italic', fontSize: '1.3rem' }}>Практика кодом</h3>
+        <p className="muted" style={{ marginTop: 0 }}>
+          В {codeLessons}+ уроках есть задания «Напиши код» — прямо в телефоне, с проверкой.
+        </p>
+      </div>
+
       <div className="tile tile-strong">
         <h2 style={{ fontSize: '1.55rem', fontStyle: 'italic' }}>Дальше: {nextModule.title}</h2>
         <p className="muted" style={{ margin: '0 0 14px' }}>
-          {nextModule.subtitle}. Короткий урок → сразу практика.
+          {nextModule.subtitle}. Мира подскажет, если застрянешь.
         </p>
         <Link className="btn btn-on-strong" to={continueTo}>
           Открыть урок
@@ -64,7 +78,7 @@ export function Home({ progress }: { progress: ProgressState }) {
       <div className="tile">
         <h3 style={{ fontStyle: 'italic', fontSize: '1.35rem' }}>Как учиться</h3>
         <p className="muted" style={{ marginTop: 0 }}>
-          20–30 минут в день. Включи напоминания — и возвращайся к следующему шагу.
+          20–40 минут в день. Теория → написание кода → следующий шаг. Включи напоминания.
         </p>
         <Link className="btn btn-ghost" to="/reminders">
           Настроить напоминания

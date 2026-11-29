@@ -1,11 +1,26 @@
 import { useMemo, useState } from 'react';
-import type { Practice } from '../data/curriculum';
+import type { Practice } from '../data/types';
 
 function normalize(s: string) {
-  return s.trim().toLowerCase().replace(/\s+/g, ' ');
+  return s
+    .trim()
+    .toLowerCase()
+    .replace(/[“”«»]/g, '"')
+    .replace(/[‘’]/g, "'")
+    .replace(/\s+/g, ' ');
+}
+
+function softCode(s: string) {
+  return normalize(s)
+    .replace(/\s*([{};,:()=<>/])\s*/g, '$1')
+    .replace(/"/g, "'");
 }
 
 function isCorrect(practice: Practice, value: string): boolean {
+  if (practice.kind === 'code' && practice.mustInclude?.length) {
+    const v = softCode(value);
+    return practice.mustInclude.every((part) => v.includes(softCode(part)));
+  }
   const answer = practice.answer;
   if (Array.isArray(answer)) {
     return answer.some((a) => normalize(a) === normalize(value));
@@ -33,10 +48,12 @@ export function PracticeView({
   return (
     <div className="fade-up" style={{ display: 'grid', gap: 12 }}>
       <p className="muted" style={{ margin: 0 }}>
-        Практика: {solvedCount}/{items.length}. Можно ошибаться — так лучше запоминается.
+        Практика: {solvedCount}/{items.length}. Пиши код сама — подглядывать в теорию можно.
       </p>
       {items.map((practice, index) => {
-        const value = selected[practice.id] ?? '';
+        const value =
+          selected[practice.id] ??
+          (practice.kind === 'code' ? (practice.starterCode ?? '') : '');
         const wasChecked = checked[practice.id];
         const alreadyDone = doneIds.includes(practice.id);
         const ok = wasChecked && isCorrect(practice, value);
@@ -46,6 +63,9 @@ export function PracticeView({
             <strong>
               {index + 1}. {practice.prompt}
             </strong>
+            {practice.kind === 'code' ? (
+              <span className="code-badge">Напиши код</span>
+            ) : null}
 
             {practice.kind === 'choice' && practice.options ? (
               <div style={{ display: 'grid', gap: 8 }}>
@@ -71,6 +91,33 @@ export function PracticeView({
                     </button>
                   );
                 })}
+              </div>
+            ) : practice.kind === 'code' ? (
+              <div className="field">
+                <textarea
+                  className="code-input"
+                  rows={7}
+                  spellCheck={false}
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  value={value}
+                  placeholder={practice.placeholder ?? 'Пиши код здесь…'}
+                  disabled={alreadyDone}
+                  onChange={(e) =>
+                    setSelected((s) => ({ ...s, [practice.id]: e.target.value }))
+                  }
+                />
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={alreadyDone || !value.trim()}
+                  onClick={() => {
+                    setChecked((c) => ({ ...c, [practice.id]: true }));
+                    if (isCorrect(practice, value)) onSolved(practice.id);
+                  }}
+                >
+                  Проверить код
+                </button>
               </div>
             ) : (
               <div className="field">
@@ -110,7 +157,9 @@ export function PracticeView({
 
             {alreadyDone || wasChecked ? (
               <p className={`feedback ${ok || alreadyDone ? 'ok' : 'bad'}`}>
-                {ok || alreadyDone ? 'Верно' : 'Не то — попробуй ещё раз'}
+                {ok || alreadyDone
+                  ? 'Верно — Мира гордится'
+                  : 'Почти! Глянь теорию и поправь'}
               </p>
             ) : null}
           </article>

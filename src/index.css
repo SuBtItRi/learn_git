@@ -539,8 +539,109 @@ button {
   transform: translateX(20px);
 }
 
+.code-input {
+  width: 100%;
+  min-height: 160px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line);
+  padding: 12px 14px;
+  background: #3a2430;
+  color: #ffd9e6;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.code-input:focus {
+  outline: 2px solid var(--fill-mid);
+  outline-offset: 1px;
+}
+
+.code-badge {
+  display: inline-flex;
+  align-self: start;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--fill-soft);
+  color: var(--brand-deep);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.teacher-card {
+  padding: 14px;
+  background: linear-gradient(145deg, #fff8fa, #f3d5df);
+  border-color: transparent;
+}
+
+.teacher-layout {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.teacher-avatar-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.mira-svg {
+  width: 88px;
+  height: 88px;
+  animation: mira-bob 3.6s ease-in-out infinite;
+}
+
+.teacher-name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--brand-deep);
+}
+
+.teacher-bubble {
+  position: relative;
+  background: #fff8fa;
+  border: 1.5px solid var(--line);
+  border-radius: 22px;
+  padding: 12px 14px;
+}
+
+.teacher-bubble::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 22px;
+  width: 12px;
+  height: 12px;
+  background: #fff8fa;
+  border-left: 1.5px solid var(--line);
+  border-bottom: 1.5px solid var(--line);
+  transform: rotate(45deg);
+}
+
+.teacher-bubble p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
 .fade-up {
   animation: fade-up 0.45s ease both;
+}
+
+@keyframes mira-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
 }
 
 @keyframes fade-up {
