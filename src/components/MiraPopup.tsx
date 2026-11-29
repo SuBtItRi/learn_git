@@ -73,7 +73,8 @@ export function MiraPopup({ progress }: Props) {
   const hideExpanded = (onLesson || onExam) && session.step === 'minimized';
 
   const portrait = useMemo(() => miraPortrait(session.emotion), [session.emotion]);
-  const timeValue = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  const hourOptions = useMemo(() => Array.from({ length: 24 }, (_, i) => i), []);
+  const minuteOptions = useMemo(() => Array.from({ length: 12 }, (_, i) => i * 5), []);
 
   function patch(partial: Partial<MiraSession>) {
     setSession((s) => ({ ...s, ...partial }));
@@ -131,19 +132,13 @@ export function MiraPopup({ progress }: Props) {
     });
   }
 
-  function onTimeInput(value: string) {
-    const [h, m] = value.split(':').map(Number);
-    if (Number.isFinite(h) && Number.isFinite(m)) {
-      setHour(Math.min(23, Math.max(0, h)));
-      setMinute(Math.min(59, Math.max(0, m)));
-    }
-  }
-
   async function confirmPostpone(tomorrow: boolean) {
+    const snappedMinute = minute - (minute % 5);
+    setMinute(snappedMinute);
     setBusy(true);
     try {
-      await armReminder(hour, minute, tomorrow);
-      const line = meetLineForTime(hour, minute, tomorrow);
+      await armReminder(hour, snappedMinute, tomorrow);
+      const line = meetLineForTime(hour, snappedMinute, tomorrow);
       patch({
         step: 'closing',
         emotion: tomorrow ? 'sad' : 'happy',
@@ -274,17 +269,41 @@ export function MiraPopup({ progress }: Props) {
 
             {pickingTime && (
               <div className="mira-time-picker">
-                <label className="mira-time-label" htmlFor="mira-notify-time">
-                  Время уведомления
-                </label>
-                <input
-                  id="mira-notify-time"
-                  className="mira-time-input"
-                  type="time"
-                  value={timeValue}
-                  onChange={(e) => onTimeInput(e.target.value)}
-                />
-                <p className="mira-time-hint">Напомню в {formatTime(hour, minute)}</p>
+                <p className="mira-time-label">Время уведомления</p>
+                <div className="mira-time-row" role="group" aria-label="Время уведомления">
+                  <label className="mira-time-field">
+                    <span>Часы</span>
+                    <select
+                      className="mira-time-select"
+                      value={hour}
+                      onChange={(e) => setHour(Number(e.target.value))}
+                    >
+                      {hourOptions.map((h) => (
+                        <option key={h} value={h}>
+                          {String(h).padStart(2, '0')}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <span className="mira-time-colon" aria-hidden="true">
+                    :
+                  </span>
+                  <label className="mira-time-field">
+                    <span>Минуты</span>
+                    <select
+                      className="mira-time-select"
+                      value={minute - (minute % 5)}
+                      onChange={(e) => setMinute(Number(e.target.value))}
+                    >
+                      {minuteOptions.map((m) => (
+                        <option key={m} value={m}>
+                          {String(m).padStart(2, '0')}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <p className="mira-time-hint">Напомню в {formatTime(hour, minute - (minute % 5))}</p>
                 <button
                   type="button"
                   className="btn btn-primary"

@@ -670,6 +670,11 @@ button {
   display: grid;
   gap: 12px;
   backdrop-filter: blur(10px);
+  width: calc(100% - 20px);
+  max-width: 410px;
+  box-sizing: border-box;
+  min-width: 0;
+  justify-self: center;
 }
 
 .mira-panel-top {
@@ -736,6 +741,8 @@ button {
 .mira-actions {
   display: grid;
   gap: 8px;
+  min-width: 0;
+  width: 100%;
 }
 
 .mira-choice {
@@ -746,29 +753,66 @@ button {
 .mira-time-picker {
   display: grid;
   gap: 10px;
+  width: 100%;
+  min-width: 0;
 }
 
 .mira-time-label {
+  margin: 0;
   font-size: 0.88rem;
   color: var(--ink-soft);
 }
 
-.mira-time-input {
+.mira-time-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 8px;
+  align-items: end;
   width: 100%;
+  min-width: 0;
+}
+
+.mira-time-field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mira-time-field span {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.mira-time-select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  appearance: none;
   border: 1.5px solid var(--line);
   border-radius: 16px;
-  background: #fff;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238a6674' d='M1 1l5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right 14px center;
   color: var(--ink);
-  padding: 14px 16px;
-  font-size: 1.35rem;
-  font-weight: 600;
+  padding: 14px 36px 14px 14px;
+  font-size: 1.25rem;
+  font-weight: 650;
   letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.mira-time-colon {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--brand-deep);
+  padding-bottom: 10px;
+  line-height: 1;
 }
 
 .mira-time-hint {
   margin: 0;
   font-size: 0.9rem;
   color: var(--brand-deep);
+  text-align: center;
 }
 
 .mira-fab {

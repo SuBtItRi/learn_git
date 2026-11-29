@@ -123,3 +123,7 @@ export function defaultPostponeTime(tomorrow: boolean): { hour: number; minute: 
   if (hour < 8) hour = 9;
   return { hour, minute: 0 };
 }
+
+export function snapMinute(minute: number): number {
+  return Math.min(55, Math.max(0, minute - (minute % 5)));
+}
