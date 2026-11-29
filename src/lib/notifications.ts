@@ -1,4 +1,5 @@
 const SETTINGS_KEY = 'kodshag-reminders-v1';
+const LAST_FIRED_KEY = 'kodshag-reminder-last-fired-v1';
 
 export type ReminderSettings = {
   enabled: boolean;
@@ -7,9 +8,10 @@ export type ReminderSettings = {
   permission: NotificationPermission | 'unsupported';
 };
 
-type TimerHandle = ReturnType<typeof setTimeout>;
+type TickHandle = ReturnType<typeof setInterval>;
 
-let scheduledTimer: TimerHandle | null = null;
+let tickTimer: TickHandle | null = null;
+const listeners = new Set<() => void>();
 
 function appBase(): string {
   const base = import.meta.env.BASE_URL || '/';
@@ -30,14 +32,18 @@ export function notificationsSupported(): boolean {
 
 export function isIos(): boolean {
   if (typeof navigator === 'undefined') return false;
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  return (
+    /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
 }
 
 export function isStandalonePwa(): boolean {
   if (typeof window === 'undefined') return false;
   const mq = window.matchMedia('(display-mode: standalone)').matches;
-  const iosStandalone = Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+  const iosStandalone = Boolean(
+    (navigator as Navigator & { standalone?: boolean }).standalone,
+  );
   return mq || iosStandalone;
 }
 
@@ -74,10 +80,36 @@ export function loadReminderSettings(): ReminderSettings {
 
 export function saveReminderSettings(settings: ReminderSettings) {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  notifyListeners();
 }
 
 function clamp(n: number, min: number, max: number) {
   return Math.min(max, Math.max(min, n));
+}
+
+function minuteKey(d = new Date()): string {
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}-${d.getHours()}-${d.getMinutes()}`;
+}
+
+function getLastFired(): string | null {
+  try {
+    return localStorage.getItem(LAST_FIRED_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function setLastFired(key: string) {
+  localStorage.setItem(LAST_FIRED_KEY, key);
+}
+
+function notifyListeners() {
+  listeners.forEach((fn) => fn());
+}
+
+export function subscribeReminderClock(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
 }
 
 export async function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
@@ -97,68 +129,113 @@ export async function requestPermission(): Promise<NotificationPermission | 'uns
   return await Notification.requestPermission();
 }
 
-function msUntilNext(hour: number, minute: number): number {
-  const now = new Date();
-  const next = new Date();
+export function msUntilNext(hour: number, minute: number, from = new Date()): number {
+  const next = new Date(from);
+  next.setSeconds(0, 0);
   next.setHours(hour, minute, 0, 0);
-  if (next.getTime() <= now.getTime() + 1500) {
+  if (next.getTime() <= from.getTime()) {
     next.setDate(next.getDate() + 1);
   }
-  return next.getTime() - now.getTime();
+  return next.getTime() - from.getTime();
 }
 
-export async function showReminder(options?: { title?: string; body?: string; tag?: string }) {
+export async function showReminder(options?: {
+  title?: string;
+  body?: string;
+  tag?: string;
+}): Promise<'ok' | 'no-permission' | 'unsupported' | 'error'> {
   const title = options?.title ?? 'Кодшаг';
   const body = options?.body ?? 'Пора 20–30 минут frontend. Открой следующий урок.';
   const tag = options?.tag ?? 'kodshag-study';
   const icon = absoluteAsset('favicon.svg');
 
-  if (!notificationsSupported() || Notification.permission !== 'granted') {
-    throw new Error('Нет разрешения на уведомления');
-  }
+  if (!notificationsSupported()) return 'unsupported';
+  if (Notification.permission !== 'granted') return 'no-permission';
 
-  const base = appBase();
-  let reg = await navigator.serviceWorker.getRegistration(base);
-  if (!reg) {
-    reg = (await registerServiceWorker()) ?? undefined;
-    if (reg) {
-      await navigator.serviceWorker.ready;
+  try {
+    const base = appBase();
+    let reg = await navigator.serviceWorker.getRegistration(base);
+    if (!reg) {
+      await registerServiceWorker();
+      await navigator.serviceWorker.ready.catch(() => undefined);
       reg = await navigator.serviceWorker.getRegistration(base);
     }
-  }
 
-  if (reg) {
-    await reg.showNotification(title, {
-      body,
-      icon,
-      badge: icon,
-      tag,
-      data: { url: base },
-    } as NotificationOptions);
-    return;
-  }
+    if (reg?.showNotification) {
+      await reg.showNotification(title, {
+        body,
+        icon,
+        badge: icon,
+        tag,
+        data: { url: base },
+      } as NotificationOptions);
+      return 'ok';
+    }
 
-  // Fallback when SW is unavailable
-  new Notification(title, { body, icon, tag });
+    new Notification(title, { body, icon, tag });
+    return 'ok';
+  } catch {
+    try {
+      new Notification(title, { body, icon, tag });
+      return 'ok';
+    } catch {
+      return 'error';
+    }
+  }
+}
+
+async function maybeFireDueReminder(settings: ReminderSettings) {
+  if (!settings.enabled) return;
+  if (!notificationsSupported()) return;
+  if (Notification.permission !== 'granted') return;
+
+  const now = new Date();
+  if (now.getHours() !== settings.hour || now.getMinutes() !== settings.minute) return;
+
+  const key = minuteKey(now);
+  if (getLastFired() === key) return;
+  setLastFired(key);
+
+  const result = await showReminder();
+  if (result !== 'ok') {
+    // Allow retry later in the same minute if first attempt failed.
+    localStorage.removeItem(LAST_FIRED_KEY);
+  }
+  notifyListeners();
 }
 
 export function clearScheduledReminder() {
-  if (scheduledTimer) {
-    clearTimeout(scheduledTimer);
-    scheduledTimer = null;
+  if (tickTimer) {
+    clearInterval(tickTimer);
+    tickTimer = null;
   }
 }
 
+/** Reliable while the PWA is open. iOS freezes timers when the app is backgrounded. */
 export function scheduleReminder(settings: ReminderSettings) {
   clearScheduledReminder();
-  if (!settings.enabled || settings.permission !== 'granted') return;
+  if (!settings.enabled) return;
 
-  const delay = msUntilNext(settings.hour, settings.minute);
-  scheduledTimer = setTimeout(() => {
-    void showReminder().finally(() => {
-      scheduleReminder(loadReminderSettings());
+  // Sync permission from browser each arm.
+  const live: ReminderSettings = {
+    ...settings,
+    permission: notificationsSupported()
+      ? (Notification.permission as NotificationPermission)
+      : 'unsupported',
+  };
+  if (live.permission !== 'granted') return;
+
+  void maybeFireDueReminder(live);
+  tickTimer = setInterval(() => {
+    const current = loadReminderSettings();
+    void maybeFireDueReminder({
+      ...current,
+      permission: notificationsSupported()
+        ? (Notification.permission as NotificationPermission)
+        : 'unsupported',
     });
-  }, delay);
+    notifyListeners();
+  }, 5000);
 }
 
 export function formatTime(hour: number, minute: number): string {
@@ -167,10 +244,12 @@ export function formatTime(hour: number, minute: number): string {
 
 export function nextReminderLabel(hour: number, minute: number): string {
   const ms = msUntilNext(hour, minute);
-  const mins = Math.round(ms / 60000);
-  if (mins < 60) return `через ${mins} мин`;
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  if (mins <= 0) return `через ${secs} сек`;
+  if (mins < 60) return `через ${mins} мин ${String(secs).padStart(2, '0')} сек`;
   const hours = Math.floor(mins / 60);
   const rem = mins % 60;
-  if (rem === 0) return `через ${hours} ч`;
   return `через ${hours} ч ${rem} мин`;
 }
