@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { FeedTrailer } from '../components/FeedTrailer';
 import { feedPosts } from '../data/feed';
 import {
   addressAs,
@@ -41,19 +42,22 @@ export function Feed({
         <h1>Мотивация</h1>
         <p className="muted" style={{ margin: 0 }}>
           {userName
-            ? `${userName}, короткие слова поддержки — листай, когда нужна опора`
-            : 'Короткие слова поддержки на пути'}
+            ? `${userName}, поддержка от Миры и дорамы про код — листай ленту`
+            : 'Поддержка и дорамы про IT и кодинг'}
         </p>
       </header>
 
       <div className="feed-stream" role="feed" aria-label="Мотивационная лента">
         {posts.map((post, index) => {
           const fromMira = post.author === 'mira';
+          const isDorama = post.kind === 'dorama';
           const emotion = moodToEmotion[post.mood];
           return (
             <article
               key={post.id}
-              className={`feed-item feed-item-${post.mood}${fromMira ? ' feed-item-mira' : ''}`}
+              className={`feed-item feed-item-${post.mood}${fromMira ? ' feed-item-mira' : ''}${
+                isDorama ? ' feed-item-dorama' : ''
+              }`}
               aria-posinset={index + 1}
               aria-setsize={posts.length}
             >
@@ -68,16 +72,22 @@ export function Feed({
                   />
                 ) : (
                   <span className="feed-avatar feed-avatar-mark" aria-hidden="true">
-                    К
+                    {isDorama ? '▶' : 'К'}
                   </span>
                 )}
                 <div className="feed-meta">
-                  <span className="feed-author">{fromMira ? 'Мира' : 'Кодшаг'}</span>
+                  <span className="feed-author">
+                    {isDorama ? 'Дорама' : fromMira ? 'Мира' : 'Кодшаг'}
+                  </span>
                   {post.tag ? <span className="feed-tag">{post.tag}</span> : null}
+                  {post.year ? <span className="feed-tag">{post.year}</span> : null}
                 </div>
               </div>
               {post.title ? <h2 className="feed-title">{post.title}</h2> : null}
               <p className="feed-text">{post.text}</p>
+              {post.trailerId && post.title ? (
+                <FeedTrailer videoId={post.trailerId} title={post.title} />
+              ) : null}
             </article>
           );
         })}

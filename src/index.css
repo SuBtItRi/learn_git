@@ -462,6 +462,71 @@ button {
   font-size: 0.98rem;
 }
 
+.feed-item-dorama .feed-title {
+  font-size: 1.35rem;
+}
+
+.feed-trailer {
+  position: relative;
+  margin-top: 12px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #2a1820;
+  border: 1.5px solid var(--line);
+}
+
+.feed-trailer-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.feed-trailer-poster {
+  display: block;
+  padding: 0;
+  cursor: pointer;
+}
+
+.feed-trailer-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0.92;
+}
+
+.feed-trailer-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(196, 92, 122, 0.92);
+  color: #fff8fa;
+  font-size: 1.1rem;
+  padding-left: 3px;
+  box-shadow: 0 8px 24px rgba(74, 45, 56, 0.28);
+}
+
+.feed-trailer-label {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 248, 250, 0.92);
+  color: var(--brand-deep);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
 @keyframes feed-in {
   from {
     opacity: 0;
