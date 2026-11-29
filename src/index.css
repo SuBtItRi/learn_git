@@ -1398,13 +1398,28 @@ body[data-mira-fab] .practice {
 }
 
 .mira-stage-chat {
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   height: min(100%, calc(100dvh - var(--nav-h) - env(safe-area-inset-bottom) - 12px));
   max-height: calc(100dvh - var(--nav-h) - env(safe-area-inset-bottom) - 12px);
 }
 
-.mira-hero-chat {
-  height: clamp(88px, 18dvh, 140px);
+.mira-panel-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.mira-chat-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  flex: 0 0 auto;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  display: block;
 }
 
 .mira-panel-chat {

@@ -390,20 +390,29 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
       aria-label={`Диалог с ${teacherName}`}
     >
       <div className={`mira-stage fade-up${session.step === 'chat' ? ' mira-stage-chat' : ''}`}>
-        <div
-          className={`mira-hero${session.step === 'chat' ? ' mira-hero-chat' : ''}`}
-          data-emotion={session.emotion}
-        >
-          <img key={portrait} src={portrait} alt={teacherName} className="mira-hero-img" />
-        </div>
+        {session.step !== 'chat' ? (
+          <div className="mira-hero" data-emotion={session.emotion}>
+            <img key={portrait} src={portrait} alt={teacherName} className="mira-hero-img" />
+          </div>
+        ) : null}
 
         <div className={`mira-panel${session.step === 'chat' ? ' mira-panel-chat' : ''}`}>
           <div className="mira-panel-top">
-            <div>
-              <p className="mira-sheet-name">{teacherName}</p>
-              <p className="mira-sheet-role">
-                {session.step === 'chat' ? 'ИИ-поддержка · диалог' : 'твоя учительница'}
-              </p>
+            <div className="mira-panel-identity">
+              {session.step === 'chat' ? (
+                <img
+                  key={portrait}
+                  src={portrait}
+                  alt=""
+                  className="mira-chat-avatar"
+                />
+              ) : null}
+              <div>
+                <p className="mira-sheet-name">{teacherName}</p>
+                <p className="mira-sheet-role">
+                  {session.step === 'chat' ? 'ИИ-поддержка · диалог' : 'твоя учительница'}
+                </p>
+              </div>
             </div>
             {(session.step === 'closing' ||
               session.step === 'chat' ||
