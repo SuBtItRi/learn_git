@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { curriculum } from '../data/curriculum';
+import { curriculum, programMeta } from '../data/curriculum';
 import type { ProgressState } from '../lib/progress';
 
 export function Path({ progress }: { progress: ProgressState }) {
@@ -9,7 +9,8 @@ export function Path({ progress }: { progress: ProgressState }) {
         <div className="brand-mark">Кодшаг</div>
         <h1>Путь обучения</h1>
         <p className="muted" style={{ margin: 0 }}>
-          Модули как бенто-плитки: от разметки до современного React.
+          Ориентир — {programMeta.college}, {programMeta.code} «{programMeta.title}»
+          ({programMeta.qualification}). Плюс углублённый frontend.
         </p>
       </header>
 

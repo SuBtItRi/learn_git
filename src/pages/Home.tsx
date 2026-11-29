@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { TeacherMira } from '../components/TeacherMira';
-import { curriculum, totalLessonCount } from '../data/curriculum';
+import { curriculum, programMeta, totalLessonCount } from '../data/curriculum';
 import { tipForProgress } from '../data/teacherTips';
 import type { ProgressState } from '../lib/progress';
 
@@ -27,8 +27,9 @@ export function Home({ progress }: { progress: ProgressState }) {
         <p className="lede" style={{ marginTop: 10 }}>
           Frontend с телефона, без воды
         </p>
-        <p className="muted" style={{ margin: '10px 0 0', maxWidth: '30ch' }}>
-          {total} уроков · теория простыми словами · практика, где код пишешь сама
+        <p className="muted" style={{ margin: '10px 0 0', maxWidth: '32ch' }}>
+          {total} уроков по программе {programMeta.college} {programMeta.code}: веб, ИС, БД, сети и
+          практика кодом
         </p>
         <div className="cta-row">
           <Link className="btn btn-primary" to={continueTo}>

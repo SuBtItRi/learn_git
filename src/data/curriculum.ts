@@ -1,3 +1,4 @@
+import { mvekModules } from './mvekModules';
 import type { Lesson, Module } from './types';
 
 export type { Lesson, Module, Practice, PracticeKind, TheoryBlock } from './types';
@@ -475,6 +476,7 @@ const modernLessons: Lesson[] = [
   },
 ];
 
+/** Фронтенд-база + дисциплины/ПМ по ОП МВЭК 09.02.07 */
 export const curriculum: Module[] = [
   { id: 'html', title: 'HTML', subtitle: 'Каркас страницы', accent: '#C45C7A', lessons: htmlLessons },
   { id: 'css', title: 'CSS', subtitle: 'Внешний вид и сетки', accent: '#D98AA3', lessons: cssLessons },
@@ -482,7 +484,15 @@ export const curriculum: Module[] = [
   { id: 'dom', title: 'DOM', subtitle: 'Страница оживает', accent: '#E8B7C6', lessons: domLessons },
   { id: 'react', title: 'React', subtitle: 'Современный UI', accent: '#C45C7A', lessons: reactLessons },
   { id: 'modern', title: 'Современно', subtitle: 'Инструменты и деплой', accent: '#8A6674', lessons: modernLessons },
+  ...mvekModules,
 ];
+
+export const programMeta = {
+  college: 'МВЭК',
+  code: '09.02.07',
+  title: 'Информационные системы и программирование',
+  qualification: 'Разработчик веб и мультимедийных приложений',
+};
 
 export function allLessons(): { module: Module; lesson: Lesson }[] {
   return curriculum.flatMap((module) =>
