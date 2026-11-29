@@ -78,6 +78,16 @@ button {
   font-size: 1.15rem;
 }
 
+.brand-hero {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  font-size: clamp(2.8rem, 14vw, 3.8rem);
+  line-height: 0.95;
+  color: var(--brand);
+  margin: 0;
+}
+
 .display {
   font-family: var(--font-display);
   letter-spacing: -0.045em;
@@ -102,11 +112,11 @@ button {
 
 .hero-visual {
   position: absolute;
-  inset: 8% -8% auto;
-  height: 48%;
-  border-radius: 40% 60% 50% 50% / 45% 40% 60% 55%;
+  inset: auto -18% -8% -18%;
+  height: 42%;
+  border-radius: 48% 52% 40% 60% / 60% 45% 55% 40%;
   background:
-    linear-gradient(135deg, rgba(11, 61, 58, 0.92), rgba(31, 169, 122, 0.75)),
+    linear-gradient(145deg, rgba(11, 61, 58, 0.95), rgba(31, 169, 122, 0.78)),
     repeating-linear-gradient(
       -18deg,
       transparent,
@@ -116,6 +126,7 @@ button {
     );
   box-shadow: var(--shadow);
   animation: drift 12s ease-in-out infinite alternate;
+  z-index: 0;
 }
 
 .hero-visual::after {
@@ -132,12 +143,18 @@ button {
   position: relative;
   z-index: 1;
   display: grid;
-  gap: 12px;
-  padding-top: 42vh;
+  gap: 14px;
+  padding-top: 12vh;
 }
 
-.hero h1 {
-  font-size: clamp(2.6rem, 12vw, 3.4rem);
+.hero .lede {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  font-size: clamp(1.35rem, 5.5vw, 1.7rem);
+  line-height: 1.15;
+  margin: 0;
+  max-width: 18ch;
 }
 
 .hero p {
@@ -418,13 +435,20 @@ button {
 }
 
 .option.correct {
-  background: rgba(15, 122, 76, 0.12);
+  background: rgba(15, 122, 76, 0.16);
   border-color: var(--ok);
+  color: var(--ink);
+  opacity: 1;
 }
 
 .option.wrong {
   background: rgba(196, 92, 38, 0.1);
   border-color: var(--danger);
+  color: var(--ink-soft);
+}
+
+.option:disabled:not(.correct):not(.wrong) {
+  opacity: 0.55;
 }
 
 .field {

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { BottomNav } from './components/BottomNav';
 import { useProgress } from './hooks/useProgress';
 import {
@@ -12,6 +12,14 @@ import { Lesson } from './pages/Lesson';
 import { Path } from './pages/Path';
 import { Reminders } from './pages/Reminders';
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
+}
+
 export default function App() {
   const { progress, completeLesson, markPractice, rememberLesson } = useProgress();
 
@@ -23,6 +31,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <ScrollToTop />
       <Routes>
         <Route path="/" element={<Home progress={progress} />} />
         <Route path="/path" element={<Path progress={progress} />} />

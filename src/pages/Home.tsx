@@ -15,8 +15,8 @@ export function Home({ progress }: { progress: ProgressState }) {
       <section className="hero">
         <div className="hero-visual" aria-hidden="true" />
         <div className="hero-copy fade-up">
-          <div className="brand-mark">Кодшаг</div>
-          <h1 className="display">Frontend с телефона, без воды</h1>
+          <h1 className="brand-hero">Кодшаг</h1>
+          <p className="lede">Frontend с телефона, без воды</p>
           <p className="muted">
             Актуальная база HTML, CSS, JS и React — теория для новичков и практика сразу после.
           </p>
