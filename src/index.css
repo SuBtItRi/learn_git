@@ -208,8 +208,8 @@ button {
 }
 
 .cta-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 10px;
   margin-top: 14px;
 }
@@ -225,6 +225,7 @@ button {
   font-weight: 560;
   letter-spacing: 0.01em;
   transition: transform 0.18s ease, background 0.18s ease;
+  width: 100%;
 }
 
 .btn:active {
