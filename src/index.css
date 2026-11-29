@@ -15,6 +15,11 @@
   --radius: 28px;
   --radius-sm: 18px;
   --nav-h: 72px;
+  --shell-max: 430px;
+  --page-pad-x: clamp(10px, 3.5vw, 18px);
+  --mira-hero-h: clamp(200px, 46dvh, 420px);
+  --mira-fab-w: clamp(110px, 38vw, 180px);
+  --mira-fab-h: clamp(130px, 42vw, 200px);
   --font-display: 'Fraunces', 'Times New Roman', serif;
   --font-body: 'Outfit', system-ui, sans-serif;
   color: var(--ink);
@@ -29,10 +34,17 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 html,
 body,
 #root {
   min-height: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -63,10 +75,14 @@ button {
 }
 
 .app-shell {
-  width: min(430px, 100%);
+  width: min(var(--shell-max), 100%);
   margin: 0 auto;
   min-height: 100dvh;
-  padding: 18px 14px calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));
+  padding:
+    max(14px, env(safe-area-inset-top))
+    max(var(--page-pad-x), env(safe-area-inset-right))
+    calc(var(--nav-h) + 22px + env(safe-area-inset-bottom))
+    max(var(--page-pad-x), env(safe-area-inset-left));
 }
 
 .brand-mark {
@@ -288,9 +304,12 @@ button {
   left: 50%;
   bottom: 0;
   transform: translateX(-50%);
-  width: min(430px, 100%);
+  width: min(var(--shell-max), 100%);
   height: calc(var(--nav-h) + env(safe-area-inset-bottom));
-  padding: 10px 16px env(safe-area-inset-bottom);
+  padding:
+    10px max(12px, env(safe-area-inset-right))
+    env(safe-area-inset-bottom)
+    max(12px, env(safe-area-inset-left));
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
@@ -435,7 +454,9 @@ button {
   background: #3a2430;
   color: #ffd9e6;
   overflow-x: auto;
-  font-size: 0.82rem;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  font-size: clamp(0.72rem, 2.8vw, 0.88rem);
   line-height: 1.45;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   border: 1.5px solid #5a3a48;
@@ -508,8 +529,13 @@ button {
 
 .lesson-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 10px;
+}
+
+.lesson-nav .btn {
+  flex: 1 1 140px;
 }
 
 .toggle-row {
@@ -622,35 +648,41 @@ button {
   display: grid;
   align-items: end;
   justify-items: center;
-  padding: 0 0 calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding:
+    max(8px, env(safe-area-inset-top))
+    max(8px, env(safe-area-inset-right))
+    calc(var(--nav-h) + env(safe-area-inset-bottom))
+    max(8px, env(safe-area-inset-left));
   background: rgba(74, 45, 56, 0.22);
   backdrop-filter: blur(3px);
+  overflow: hidden;
 }
 
 .mira-stage {
-  width: min(430px, 100%);
-  height: min(100dvh - var(--nav-h), 900px);
+  width: min(var(--shell-max), 100%);
+  max-height: 100%;
   display: grid;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: minmax(0, 1fr) auto;
   align-items: end;
   pointer-events: none;
+  min-height: 0;
 }
 
 .mira-hero {
   pointer-events: none;
   display: grid;
   place-items: end center;
-  height: 50dvh;
-  min-height: 240px;
-  max-height: 52dvh;
+  height: var(--mira-hero-h);
+  min-height: 0;
   padding: 0 4px;
   background: transparent;
+  overflow: hidden;
 }
 
 .mira-hero-img {
   height: 100%;
   width: auto;
-  max-width: 100%;
+  max-width: min(100%, 360px);
   object-fit: contain;
   object-position: bottom center;
   display: block;
@@ -661,20 +693,23 @@ button {
 
 .mira-panel {
   pointer-events: auto;
-  margin: 0 10px 10px;
+  margin: 0 0 8px;
   background: rgba(255, 248, 250, 0.94);
   border: 1.5px solid var(--line);
-  border-radius: 24px;
-  padding: 14px 14px 16px;
+  border-radius: clamp(18px, 4vw, 24px);
+  padding: clamp(12px, 3.2vw, 16px);
   box-shadow: 0 14px 36px rgba(74, 45, 56, 0.18);
   display: grid;
-  gap: 12px;
+  gap: clamp(8px, 2vw, 12px);
   backdrop-filter: blur(10px);
-  width: calc(100% - 20px);
-  max-width: 410px;
+  width: 100%;
+  max-width: 100%;
   box-sizing: border-box;
   min-width: 0;
-  justify-self: center;
+  justify-self: stretch;
+  max-height: min(52dvh, 420px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .mira-panel-top {
@@ -817,11 +852,11 @@ button {
 
 .mira-fab {
   position: fixed;
-  right: max(8px, calc(50% - 215px + 8px));
+  right: max(8px, calc(50% - (var(--shell-max) / 2) + 8px));
   bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom));
   z-index: 70;
-  width: min(46vw, 190px);
-  height: min(50vw, 210px);
+  width: var(--mira-fab-w);
+  height: var(--mira-fab-h);
   padding: 0;
   border: none;
   border-radius: 0;
@@ -957,5 +992,197 @@ button {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* —— Adaptive breakpoints —— */
+
+/* Narrow phones */
+@media (max-width: 360px) {
+  :root {
+    --radius: 22px;
+    --radius-sm: 14px;
+    --nav-h: 66px;
+    --mira-hero-h: clamp(160px, 40dvh, 280px);
+  }
+
+  .brand-hero {
+    font-size: clamp(2.6rem, 14vw, 3.4rem);
+  }
+
+  .stat-number {
+    font-size: 1.85rem;
+  }
+
+  .tile,
+  .module-card,
+  .practice-card {
+    padding: 14px;
+  }
+
+  .mira-time-select {
+    font-size: 1.05rem;
+    padding: 12px 28px 12px 10px;
+  }
+
+  .mira-sheet-name {
+    font-size: 1.15rem;
+  }
+
+  .mira-bubble-popup p {
+    font-size: 0.92rem;
+  }
+}
+
+/* Short screens (SE, small Android, browser chrome) */
+@media (max-height: 700px) {
+  :root {
+    --mira-hero-h: clamp(120px, 32dvh, 220px);
+    --mira-fab-w: clamp(88px, 28vw, 140px);
+    --mira-fab-h: clamp(100px, 32vw, 150px);
+  }
+
+  .mira-panel {
+    max-height: min(58dvh, 360px);
+  }
+
+  .bento-hero {
+    min-height: auto;
+  }
+}
+
+@media (max-height: 560px) {
+  :root {
+    --mira-hero-h: clamp(96px, 28dvh, 160px);
+    --nav-h: 60px;
+  }
+
+  .mira-overlay {
+    align-items: stretch;
+  }
+
+  .mira-stage {
+    grid-template-rows: minmax(80px, 0.7fr) auto;
+  }
+
+  .mira-panel {
+    max-height: none;
+  }
+}
+
+/* Landscape phones: Mira beside dialogue */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --nav-h: 56px;
+    --mira-fab-w: 96px;
+    --mira-fab-h: 110px;
+  }
+
+  .mira-overlay {
+    align-items: center;
+    padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  }
+
+  .mira-stage {
+    width: min(720px, 100%);
+    height: calc(100dvh - var(--nav-h) - 12px);
+    grid-template-columns: minmax(140px, 0.42fr) minmax(0, 1fr);
+    grid-template-rows: 1fr;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mira-hero {
+    height: 100%;
+    max-height: none;
+    place-items: center end;
+  }
+
+  .mira-hero-img {
+    max-height: calc(100dvh - var(--nav-h) - 24px);
+    max-width: 100%;
+  }
+
+  .mira-panel {
+    margin: 0;
+    max-height: calc(100dvh - var(--nav-h) - 20px);
+    align-self: center;
+  }
+
+  .bottom-nav {
+    height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+    padding-top: 4px;
+  }
+
+  .nav-item {
+    font-size: 0.65rem;
+    padding: 4px 2px;
+  }
+}
+
+/* Comfortable phones / large phones */
+@media (min-width: 400px) {
+  .cta-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mira-actions:has(.mira-choice):not(:has(.mira-time-picker)) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mira-actions .btn-primary {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Tablets and desktop: keep phone composition, roomier shell */
+@media (min-width: 768px) {
+  :root {
+    --shell-max: 480px;
+    --mira-hero-h: clamp(260px, 44dvh, 460px);
+    --mira-fab-w: 170px;
+    --mira-fab-h: 190px;
+    --page-pad-x: 20px;
+  }
+
+  .app-shell {
+    padding-top: 24px;
+  }
+
+  .brand-hero {
+    font-size: 4.4rem;
+  }
+
+  .tile-grid-2 {
+    gap: 14px;
+  }
+
+  .code-input {
+    min-height: 200px;
+    font-size: 0.95rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --shell-max: 520px;
+  }
+
+  body {
+    background-attachment: scroll;
+  }
+
+  .mira-stage {
+    width: min(var(--shell-max), 100%);
+  }
+}
+
+/* Prevent iOS zoom on form controls */
+@media (hover: none) and (pointer: coarse) {
+  .mira-time-select,
+  .field input,
+  .field select,
+  .code-input {
+    font-size: max(16px, 1em);
   }
 }
