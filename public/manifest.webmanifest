@@ -2,14 +2,15 @@
   "name": "Кодшаг",
   "short_name": "Кодшаг",
   "description": "Обучение frontend: теория простым языком и практика",
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#F7ECEF",
   "theme_color": "#C45C7A",
   "lang": "ru",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "./favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

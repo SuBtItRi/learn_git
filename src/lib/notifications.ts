@@ -54,7 +54,8 @@ function clamp(n: number, min: number, max: number) {
 export async function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (!('serviceWorker' in navigator)) return null;
   try {
-    return await navigator.serviceWorker.register('/sw.js');
+    const base = import.meta.env.BASE_URL || '/';
+    return await navigator.serviceWorker.register(`${base}sw.js`);
   } catch {
     return null;
   }
