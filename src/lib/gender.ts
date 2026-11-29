@@ -1,4 +1,4 @@
-export type UserGender = 'female' | 'male' | 'other';
+export type UserGender = 'female' | 'male';
 
 export const GENDER_OPTIONS: { id: UserGender; label: string; miraLine: string }[] = [
   {
@@ -11,18 +11,17 @@ export const GENDER_OPTIONS: { id: UserGender; label: string; miraLine: string }
     label: 'Парень',
     miraLine: 'Хорошо, буду обращаться к тебе как к парню.',
   },
-  {
-    id: 'other',
-    label: 'Другое / не указывать',
-    miraLine: 'Ок, буду говорить нейтрально — как тебе комфортнее.',
-  },
 ];
+
+export function parseGender(value: unknown): UserGender | null {
+  if (value === 'female' || value === 'male') return value;
+  return null;
+}
 
 /** Short adjective for “ready” in Mira prompts */
 export function readyWord(gender?: UserGender | null): string {
   if (gender === 'male') return 'готов';
-  if (gender === 'female') return 'готова';
-  return 'готовы';
+  return 'готова';
 }
 
 export function readyWordCap(gender?: UserGender | null): string {
@@ -32,12 +31,10 @@ export function readyWordCap(gender?: UserGender | null): string {
 
 export function tiredLabel(gender?: UserGender | null): string {
   if (gender === 'male') return 'Устал';
-  if (gender === 'female') return 'Устала';
-  return 'Устал(а)';
+  return 'Устала';
 }
 
 export function studentWord(gender?: UserGender | null): string {
   if (gender === 'male') return 'ученик';
-  if (gender === 'female') return 'ученица';
-  return 'ученик(ца)';
+  return 'ученица';
 }

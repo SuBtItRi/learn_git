@@ -11,7 +11,7 @@ import {
 import { pullCloudUserData, pushCloudUserData, syncDown } from './cloudSync';
 import { getFirebaseAuth, initFirebase, isFirebaseReady } from './firebase';
 import type { UserGender } from './gender';
-import { studentWord } from './gender';
+import { parseGender, studentWord } from './gender';
 import { setCurrentUserId } from './storageKeys';
 
 export type AuthUser = {
@@ -40,7 +40,7 @@ let profileCache: Record<string, ProfileExtra> = {};
 
 function mapUser(user: User): AuthUser {
   const extra = profileCache[user.uid] ?? {};
-  const gender = extra.gender ?? null;
+  const gender = parseGender(extra.gender);
   return {
     id: user.uid,
     login: user.email?.split('@')[0] ?? user.uid.slice(0, 8),
@@ -100,7 +100,7 @@ export function subscribeAuth(cb: (user: AuthUser | null) => void): () => void {
         profileCache[fbUser.uid] = {
           metMira: data.metMira,
           miraGoal: data.miraGoal,
-          gender: data.gender ?? null,
+          gender: parseGender(data.gender),
         };
       }
     } catch {
@@ -152,7 +152,7 @@ export async function loginAccount(emailRaw: string, password: string): Promise<
         profileCache[cred.user.uid] = {
           metMira: data.metMira,
           miraGoal: data.miraGoal,
-          gender: data.gender ?? null,
+          gender: parseGender(data.gender),
         };
       }
     }
