@@ -13,6 +13,7 @@ import {
 import { Account } from './pages/Account';
 import { Auth } from './pages/Auth';
 import { Exam } from './pages/Exam';
+import { Feed } from './pages/Feed';
 import { Home } from './pages/Home';
 import { Lesson } from './pages/Lesson';
 import { Path } from './pages/Path';
@@ -84,6 +85,10 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home progress={progress} userName={auth.user.displayName} />} />
         <Route path="/path" element={<Path progress={progress} />} />
+        <Route
+          path="/feed"
+          element={<Feed userName={auth.user.displayName} gender={auth.user.gender} />}
+        />
         <Route path="/reminders" element={<Reminders />} />
         <Route
           path="/account"

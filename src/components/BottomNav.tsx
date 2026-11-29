@@ -18,6 +18,17 @@ function IconPath() {
   );
 }
 
+function IconFeed() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M5 7h14" />
+      <path d="M5 12h14" />
+      <path d="M5 17h10" />
+      <circle cx="18.5" cy="17" r="1.5" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 function IconBell() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -50,6 +61,10 @@ export function BottomNav() {
         <NavLink to="/path" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
           <IconPath />
           Путь
+        </NavLink>
+        <NavLink to="/feed" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
+          <IconFeed />
+          Лента
         </NavLink>
         <NavLink
           to="/reminders"
