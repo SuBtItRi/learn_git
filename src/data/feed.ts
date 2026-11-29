@@ -32,7 +32,7 @@ export const feedPosts: FeedPost[] = [
     year: 2022,
     text: 'Китайская дорама про гения программирования и отличницу с CS-факультета. Чемпионат по коду, стартап и большая любовь — must-watch для нашей ленты.',
     tag: 'Дорама · Code',
-    trailerId: 'kVwgJbu3fmE',
+    trailerId: '6vYAwLH_6TE',
   },
   {
     id: 'd1',
