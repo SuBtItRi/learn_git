@@ -13,7 +13,6 @@ export function Home({ progress }: { progress: ProgressState }) {
   return (
     <>
       <section className="hero">
-        <div className="hero-visual" aria-hidden="true" />
         <div className="hero-copy fade-up">
           <h1 className="brand-hero">Кодшаг</h1>
           <p className="lede">Frontend с телефона, без воды</p>
@@ -29,6 +28,7 @@ export function Home({ progress }: { progress: ProgressState }) {
             </Link>
           </div>
         </div>
+        <div className="hero-visual" aria-hidden="true" />
       </section>
 
       <section className="section">
