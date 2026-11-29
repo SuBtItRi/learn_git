@@ -3,19 +3,20 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { curriculum } from '../data/curriculum';
 import { teacherName } from '../data/teacherTips';
 import {
+  formatTime,
   loadReminderSettings,
   requestPermission,
   saveReminderSettings,
   scheduleReminder,
 } from '../lib/notifications';
 import {
+  defaultPostponeTime,
   loadMiraSession,
+  meetLineForTime,
   miraPortrait,
   MOOD_OPTIONS,
   saveMiraSession,
-  SLOT_OPTIONS,
   type MiraSession,
-  type PostponeSlot,
   type UserMood,
 } from '../lib/miraSession';
 import { isBlockUnlocked, type ProgressState } from '../lib/progress';
@@ -34,7 +35,13 @@ function nextLessonPath(progress: ProgressState): string {
   return `/lesson/${openBlock.id}/${next.id}`;
 }
 
-async function armReminder(hour: number, minute: number, body: string) {
+function tomorrowDayKey() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+async function armReminder(hour: number, minute: number, tomorrow: boolean) {
   const permission = await requestPermission();
   const next = {
     ...loadReminderSettings(),
@@ -42,10 +49,11 @@ async function armReminder(hour: number, minute: number, body: string) {
     hour,
     minute,
     permission,
+    earliestDay: tomorrow ? tomorrowDayKey() : null,
   };
   saveReminderSettings(next);
   scheduleReminder(next);
-  return { permission, body };
+  return permission;
 }
 
 export function MiraPopup({ progress }: Props) {
@@ -53,6 +61,8 @@ export function MiraPopup({ progress }: Props) {
   const location = useLocation();
   const [session, setSession] = useState<MiraSession>(() => loadMiraSession());
   const [busy, setBusy] = useState(false);
+  const [hour, setHour] = useState(() => defaultPostponeTime(false).hour);
+  const [minute, setMinute] = useState(() => defaultPostponeTime(false).minute);
 
   useEffect(() => {
     saveMiraSession(session);
@@ -63,6 +73,7 @@ export function MiraPopup({ progress }: Props) {
   const hideExpanded = (onLesson || onExam) && session.step === 'minimized';
 
   const portrait = useMemo(() => miraPortrait(session.emotion), [session.emotion]);
+  const timeValue = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
 
   function patch(partial: Partial<MiraSession>) {
     setSession((s) => ({ ...s, ...partial }));
@@ -97,40 +108,48 @@ export function MiraPopup({ progress }: Props) {
   }
 
   function askPostponeToday() {
+    const t = defaultPostponeTime(false);
+    setHour(t.hour);
+    setMinute(t.minute);
     patch({
       step: 'postpone-today',
+      postponeKind: 'today',
       emotion: 'care',
-      message: 'Хорошо. Когда встретимся сегодня — утром, в обед или вечером?',
+      message: 'Хорошо. Выбери время уведомления — и я напомню.',
     });
   }
 
-  async function pickSlot(slot: Exclude<PostponeSlot, 'tomorrow'>) {
-    const opt = SLOT_OPTIONS.find((s) => s.id === slot)!;
-    setBusy(true);
-    try {
-      await armReminder(opt.hour, opt.minute, `Мира: ${opt.meetLine}`);
-      patch({
-        step: 'closing',
-        postponeSlot: slot,
-        emotion: 'happy',
-        message: opt.meetLine,
-        readyToday: false,
-      });
-    } finally {
-      setBusy(false);
+  function askPostponeTomorrow() {
+    const t = defaultPostponeTime(true);
+    setHour(t.hour);
+    setMinute(t.minute);
+    patch({
+      step: 'postpone-tomorrow',
+      postponeKind: 'tomorrow',
+      emotion: 'sad',
+      message: 'Как жаль… Но ничего. Выбери время на завтра — я буду тебя ждать.',
+    });
+  }
+
+  function onTimeInput(value: string) {
+    const [h, m] = value.split(':').map(Number);
+    if (Number.isFinite(h) && Number.isFinite(m)) {
+      setHour(Math.min(23, Math.max(0, h)));
+      setMinute(Math.min(59, Math.max(0, m)));
     }
   }
 
-  async function postponeTomorrow() {
+  async function confirmPostpone(tomorrow: boolean) {
     setBusy(true);
     try {
-      await armReminder(9, 0, 'Мира ждёт тебя завтра на урок.');
+      await armReminder(hour, minute, tomorrow);
+      const line = meetLineForTime(hour, minute, tomorrow);
       patch({
         step: 'closing',
-        postponeSlot: 'tomorrow',
-        emotion: 'sad',
-        message: 'Как жаль… Но ничего — я буду тебя ждать завтра.',
+        emotion: tomorrow ? 'sad' : 'happy',
+        message: line,
         readyToday: false,
+        postponeKind: tomorrow ? 'tomorrow' : 'today',
       });
     } finally {
       setBusy(false);
@@ -165,7 +184,9 @@ export function MiraPopup({ progress }: Props) {
     });
   }
 
-  if (hideExpanded) {
+  const showFab = session.step === 'minimized' || hideExpanded;
+
+  if (showFab) {
     return (
       <button
         type="button"
@@ -174,107 +195,113 @@ export function MiraPopup({ progress }: Props) {
         aria-label={`Открыть диалог с ${teacherName}`}
       >
         <img src={portrait} alt="" className="mira-fab-img" />
+        {session.step === 'minimized' && !hideExpanded && (
+          <span className="mira-fab-dot" aria-hidden="true" />
+        )}
       </button>
     );
   }
 
-  if (session.step === 'minimized') {
-    return (
-      <button
-        type="button"
-        className="mira-fab"
-        onClick={reopen}
-        aria-label={`Открыть диалог с ${teacherName}`}
-      >
-        <img src={portrait} alt="" className="mira-fab-img" />
-        <span className="mira-fab-dot" aria-hidden="true" />
-      </button>
-    );
-  }
+  const pickingTime =
+    session.step === 'postpone-today' || session.step === 'postpone-tomorrow';
 
   return (
     <div className="mira-overlay" role="dialog" aria-modal="true" aria-label={`Диалог с ${teacherName}`}>
-      <div className="mira-sheet fade-up">
-        <div className="mira-sheet-head">
-          <div className="mira-portrait-wrap" data-emotion={session.emotion}>
-            <img key={portrait} src={portrait} alt={teacherName} className="mira-portrait" />
-          </div>
-          <div className="mira-sheet-meta">
-            <p className="mira-sheet-name">{teacherName}</p>
-            <p className="mira-sheet-role">твоя учительница</p>
-          </div>
-          {(session.step === 'closing' || session.readyToday) && (
-            <button type="button" className="mira-close" onClick={minimize} aria-label="Свернуть">
-              ×
-            </button>
-          )}
+      <div className="mira-stage fade-up">
+        <div className="mira-hero" data-emotion={session.emotion}>
+          <img key={portrait} src={portrait} alt={teacherName} className="mira-hero-img" />
         </div>
 
-        <div className="mira-bubble mira-bubble-popup">
-          <p key={session.message}>{session.message}</p>
-        </div>
-
-        <div className="mira-actions">
-          {session.step === 'mood' &&
-            MOOD_OPTIONS.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                className="btn btn-ghost mira-choice"
-                onClick={() => pickMood(opt.id)}
-              >
-                {opt.label}
+        <div className="mira-panel">
+          <div className="mira-panel-top">
+            <div>
+              <p className="mira-sheet-name">{teacherName}</p>
+              <p className="mira-sheet-role">твоя учительница</p>
+            </div>
+            {(session.step === 'closing' || session.readyToday) && (
+              <button type="button" className="mira-close" onClick={minimize} aria-label="Свернуть">
+                ×
               </button>
-            ))}
+            )}
+          </div>
 
-          {session.step === 'mood-reply' && (
-            <button type="button" className="btn btn-primary" onClick={afterMoodContinue}>
-              Дальше
-            </button>
-          )}
+          <div className="mira-bubble mira-bubble-popup">
+            <p key={session.message}>{session.message}</p>
+          </div>
 
-          {session.step === 'ready' && (
-            <>
-              <button type="button" className="btn btn-primary" onClick={sayReady} disabled={busy}>
-                Да, готова
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost mira-choice"
-                onClick={askPostponeToday}
-                disabled={busy}
-              >
-                Отложить сегодня
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost mira-choice"
-                onClick={() => void postponeTomorrow()}
-                disabled={busy}
-              >
-                Перенести на завтра
-              </button>
-            </>
-          )}
+          <div className="mira-actions">
+            {session.step === 'mood' &&
+              MOOD_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className="btn btn-ghost mira-choice"
+                  onClick={() => pickMood(opt.id)}
+                >
+                  {opt.label}
+                </button>
+              ))}
 
-          {session.step === 'postpone-today' &&
-            SLOT_OPTIONS.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                className="btn btn-ghost mira-choice"
-                disabled={busy}
-                onClick={() => void pickSlot(opt.id)}
-              >
-                {opt.label}
+            {session.step === 'mood-reply' && (
+              <button type="button" className="btn btn-primary" onClick={afterMoodContinue}>
+                Дальше
               </button>
-            ))}
+            )}
 
-          {session.step === 'closing' && (
-            <button type="button" className="btn btn-primary" onClick={minimize}>
-              Хорошо
-            </button>
-          )}
+            {session.step === 'ready' && (
+              <>
+                <button type="button" className="btn btn-primary" onClick={sayReady} disabled={busy}>
+                  Да, готова
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost mira-choice"
+                  onClick={askPostponeToday}
+                  disabled={busy}
+                >
+                  Отложить сегодня
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost mira-choice"
+                  onClick={askPostponeTomorrow}
+                  disabled={busy}
+                >
+                  Перенести на завтра
+                </button>
+              </>
+            )}
+
+            {pickingTime && (
+              <div className="mira-time-picker">
+                <label className="mira-time-label" htmlFor="mira-notify-time">
+                  Время уведомления
+                </label>
+                <input
+                  id="mira-notify-time"
+                  className="mira-time-input"
+                  type="time"
+                  value={timeValue}
+                  onChange={(e) => onTimeInput(e.target.value)}
+                />
+                <p className="mira-time-hint">Напомню в {formatTime(hour, minute)}</p>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={busy}
+                  onClick={() => void confirmPostpone(session.step === 'postpone-tomorrow')}
+                >
+                  Поставить напоминание
+                </button>
+              </div>
+            )}
+
+            {session.step === 'closing' && (
+              <button type="button" className="btn btn-primary" onClick={minimize}>
+                Хорошо
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

@@ -13,7 +13,7 @@ export function TeacherMira({
     <aside className="tile teacher-card fade-up" aria-label={`Подсказка от ${teacherName}`}>
       <div className="teacher-layout">
         <div className="teacher-avatar-wrap">
-          <img src={miraPortrait(emotion)} alt="" className="mira-inline-img" />
+          <img src={miraPortrait(emotion)} alt="" className="mira-inline-img" style={{ background: 'transparent', objectFit: 'contain' }} />
           <span className="teacher-name">{teacherName}</span>
         </div>
         <div className="teacher-bubble">

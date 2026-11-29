@@ -606,12 +606,11 @@ button {
 
 .mira-inline-img {
   width: 88px;
-  height: 88px;
-  object-fit: cover;
-  object-position: center 18%;
-  border-radius: 22px;
-  border: 2px solid #fff8fa;
-  box-shadow: 0 8px 20px rgba(164, 68, 96, 0.18);
+  height: 96px;
+  object-fit: contain;
+  object-position: bottom center;
+  background: transparent;
+  filter: drop-shadow(0 8px 14px rgba(164, 68, 96, 0.2));
   animation: mira-bob 3.6s ease-in-out infinite;
 }
 
@@ -623,59 +622,61 @@ button {
   display: grid;
   align-items: end;
   justify-items: center;
-  padding: 12px 12px calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));
-  background: rgba(74, 45, 56, 0.28);
-  backdrop-filter: blur(4px);
+  padding: 0 0 calc(var(--nav-h) + env(safe-area-inset-bottom));
+  background: rgba(74, 45, 56, 0.22);
+  backdrop-filter: blur(3px);
 }
 
-.mira-sheet {
-  width: min(402px, 100%);
-  background:
-    linear-gradient(165deg, #fffafb 0%, #f7e6ec 55%, #f0d3de 100%);
-  border: 1.5px solid var(--line);
-  border-radius: 28px 28px 22px 22px;
-  padding: 16px 16px 18px;
-  box-shadow: 0 18px 48px rgba(74, 45, 56, 0.22);
+.mira-stage {
+  width: min(430px, 100%);
+  height: min(100dvh - var(--nav-h), 900px);
   display: grid;
-  gap: 14px;
+  grid-template-rows: 1fr auto;
+  align-items: end;
+  pointer-events: none;
 }
 
-.mira-sheet-head {
+.mira-hero {
+  pointer-events: none;
   display: grid;
-  grid-template-columns: 92px 1fr auto;
-  gap: 12px;
-  align-items: center;
+  place-items: end center;
+  height: 50dvh;
+  min-height: 240px;
+  max-height: 52dvh;
+  padding: 0 4px;
+  background: transparent;
 }
 
-.mira-portrait-wrap {
-  width: 92px;
-  height: 112px;
-  border-radius: 20px;
-  overflow: hidden;
-  border: 2px solid #fff8fa;
-  box-shadow: 0 10px 24px rgba(164, 68, 96, 0.2);
-  background: #efe4e8;
-}
-
-.mira-portrait {
-  width: 100%;
+.mira-hero-img {
   height: 100%;
-  object-fit: cover;
-  object-position: center 12%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom center;
   display: block;
-  animation: mira-emotion-in 0.35s ease both;
+  background: transparent;
+  filter: drop-shadow(0 18px 28px rgba(74, 45, 56, 0.28));
+  animation: mira-emotion-in 0.35s ease both, mira-bob 4s ease-in-out infinite;
 }
 
-.mira-portrait-wrap[data-emotion='happy'] .mira-portrait {
-  filter: saturate(1.08) brightness(1.03);
+.mira-panel {
+  pointer-events: auto;
+  margin: 0 10px 10px;
+  background: rgba(255, 248, 250, 0.94);
+  border: 1.5px solid var(--line);
+  border-radius: 24px;
+  padding: 14px 14px 16px;
+  box-shadow: 0 14px 36px rgba(74, 45, 56, 0.18);
+  display: grid;
+  gap: 12px;
+  backdrop-filter: blur(10px);
 }
 
-.mira-portrait-wrap[data-emotion='sad'] .mira-portrait {
-  filter: saturate(0.92) brightness(0.97);
-}
-
-.mira-portrait-wrap[data-emotion='care'] .mira-portrait {
-  filter: saturate(1.02) contrast(1.02);
+.mira-panel-top {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .mira-sheet-name {
@@ -704,7 +705,7 @@ button {
 }
 
 .mira-bubble-popup {
-  background: #fff8fa;
+  background: #fff;
   border: 1.5px solid var(--line);
   border-radius: 18px;
   padding: 12px 14px;
@@ -718,7 +719,7 @@ button {
   top: -7px;
   width: 12px;
   height: 12px;
-  background: #fff8fa;
+  background: #fff;
   border-left: 1.5px solid var(--line);
   border-top: 1.5px solid var(--line);
   transform: rotate(45deg);
@@ -742,35 +743,64 @@ button {
   justify-content: center;
 }
 
+.mira-time-picker {
+  display: grid;
+  gap: 10px;
+}
+
+.mira-time-label {
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.mira-time-input {
+  width: 100%;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  padding: 14px 16px;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.mira-time-hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--brand-deep);
+}
+
 .mira-fab {
   position: fixed;
-  right: max(12px, calc(50% - 215px + 12px));
-  bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom));
+  right: max(8px, calc(50% - 215px + 8px));
+  bottom: calc(var(--nav-h) + 8px + env(safe-area-inset-bottom));
   z-index: 70;
-  width: 64px;
-  height: 64px;
+  width: min(46vw, 190px);
+  height: min(50vw, 210px);
   padding: 0;
-  border-radius: 22px;
+  border: none;
+  border-radius: 0;
   overflow: visible;
-  box-shadow: 0 12px 28px rgba(164, 68, 96, 0.28);
-  border: 2px solid #fff8fa;
-  background: #efe4e8;
+  background: transparent;
+  box-shadow: none;
   animation: mira-bob 3.6s ease-in-out infinite;
 }
 
 .mira-fab-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 15%;
-  border-radius: 20px;
+  object-fit: contain;
+  object-position: bottom center;
   display: block;
+  background: transparent;
+  filter: drop-shadow(0 10px 18px rgba(74, 45, 56, 0.25));
 }
 
 .mira-fab-dot {
   position: absolute;
-  top: -3px;
-  right: -3px;
+  top: 8%;
+  right: 12%;
   width: 14px;
   height: 14px;
   border-radius: 999px;
@@ -781,11 +811,11 @@ button {
 @keyframes mira-emotion-in {
   from {
     opacity: 0.35;
-    transform: scale(1.04);
+    transform: translateY(8px) scale(1.02);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: translateY(0) scale(1);
   }
 }
 

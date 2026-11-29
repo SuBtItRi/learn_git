@@ -5,24 +5,25 @@ export type MiraStep =
   | 'mood-reply'
   | 'ready'
   | 'postpone-today'
+  | 'postpone-tomorrow'
   | 'closing'
   | 'minimized';
 
 export type UserMood = 'great' | 'ok' | 'tired' | 'sad';
 
-export type PostponeSlot = 'morning' | 'lunch' | 'evening' | 'tomorrow';
+export type PostponeKind = 'today' | 'tomorrow' | null;
 
 export type MiraSession = {
   step: MiraStep;
   mood: UserMood | null;
   emotion: MiraEmotion;
   message: string;
-  postponeSlot: PostponeSlot | null;
+  postponeKind: PostponeKind;
   readyToday: boolean;
   dayKey: string;
 };
 
-const KEY = 'kodshag-mira-session-v1';
+const KEY = 'kodshag-mira-session-v2';
 
 export const MOOD_OPTIONS: { id: UserMood; label: string; emotion: MiraEmotion; reply: string }[] =
   [
@@ -52,30 +53,6 @@ export const MOOD_OPTIONS: { id: UserMood; label: string; emotion: MiraEmotion; 
     },
   ];
 
-export const SLOT_OPTIONS: {
-  id: Exclude<PostponeSlot, 'tomorrow'>;
-  label: string;
-  hour: number;
-  minute: number;
-  meetLine: string;
-}[] = [
-  { id: 'morning', label: 'Утром', hour: 9, minute: 0, meetLine: 'Встретимся утром. Я буду ждать.' },
-  {
-    id: 'lunch',
-    label: 'В обед',
-    hour: 13,
-    minute: 0,
-    meetLine: 'Встретимся в обед. Я приготовлю тебе урок.',
-  },
-  {
-    id: 'evening',
-    label: 'Вечером',
-    hour: 19,
-    minute: 0,
-    meetLine: 'Встретимся вечером. Договорились?',
-  },
-];
-
 function todayKey(d = new Date()) {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
@@ -86,7 +63,7 @@ export function defaultMiraSession(): MiraSession {
     mood: null,
     emotion: 'neutral',
     message: 'Привет! Я Мира. Как у тебя настроение сегодня?',
-    postponeSlot: null,
+    postponeKind: null,
     readyToday: false,
     dayKey: todayKey(),
   };
@@ -118,11 +95,31 @@ export function miraPortrait(emotion: MiraEmotion): string {
   const base = import.meta.env.BASE_URL || '/';
   const file =
     emotion === 'happy'
-      ? 'mira-happy.jpg'
+      ? 'mira-happy.png'
       : emotion === 'sad'
-        ? 'mira-sad.jpg'
+        ? 'mira-sad.png'
         : emotion === 'care'
-          ? 'mira-care.jpg'
-          : 'mira-neutral.jpg';
+          ? 'mira-care.png'
+          : 'mira-neutral.png';
   return `${base}mira/${file}`;
+}
+
+export function meetLineForTime(hour: number, minute: number, tomorrow: boolean): string {
+  const hh = String(hour).padStart(2, '0');
+  const mm = String(minute).padStart(2, '0');
+  const when =
+    hour < 12 ? 'утром' : hour < 17 ? 'днём' : hour < 22 ? 'вечером' : 'поздним вечером';
+  if (tomorrow) {
+    return `Как жаль… Но ничего — я буду тебя ждать завтра ${when} в ${hh}:${mm}.`;
+  }
+  return `Встретимся ${when} в ${hh}:${mm}. Я буду ждать.`;
+}
+
+export function defaultPostponeTime(tomorrow: boolean): { hour: number; minute: number } {
+  if (tomorrow) return { hour: 9, minute: 0 };
+  const now = new Date();
+  let hour = now.getHours() + 1;
+  if (hour > 22) hour = 22;
+  if (hour < 8) hour = 9;
+  return { hour, minute: 0 };
 }

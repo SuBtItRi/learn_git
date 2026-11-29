@@ -6,6 +6,8 @@ export type ReminderSettings = {
   hour: number;
   minute: number;
   permission: NotificationPermission | 'unsupported';
+  /** Skip firing before this local calendar day (YYYY-M-D). Used for «завтра». */
+  earliestDay?: string | null;
 };
 
 type TickHandle = ReturnType<typeof setInterval>;
@@ -67,6 +69,7 @@ export function loadReminderSettings(): ReminderSettings {
       permission: unsupported
         ? 'unsupported'
         : (Notification.permission as NotificationPermission),
+      earliestDay: parsed.earliestDay ?? null,
     };
   } catch {
     return {
@@ -74,6 +77,7 @@ export function loadReminderSettings(): ReminderSettings {
       hour: 19,
       minute: 0,
       permission: unsupported ? 'unsupported' : Notification.permission,
+      earliestDay: null,
     };
   }
 }
@@ -190,6 +194,14 @@ async function maybeFireDueReminder(settings: ReminderSettings) {
   if (Notification.permission !== 'granted') return;
 
   const now = new Date();
+  if (settings.earliestDay) {
+    const [y, m, day] = settings.earliestDay.split('-').map(Number);
+    const earliest = new Date(y, m - 1, day);
+    earliest.setHours(0, 0, 0, 0);
+    const today = new Date(now);
+    today.setHours(0, 0, 0, 0);
+    if (today.getTime() < earliest.getTime()) return;
+  }
   if (now.getHours() !== settings.hour || now.getMinutes() !== settings.minute) return;
 
   const key = minuteKey(now);
