@@ -29,15 +29,6 @@ function IconFeed() {
   );
 }
 
-function IconBell() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M6 9a6 6 0 1 1 12 0c0 3.5 1.5 5 2 6H4c.5-1 2-2.5 2-6Z" />
-      <path d="M10 19a2 2 0 0 0 4 0" />
-    </svg>
-  );
-}
-
 function IconUser() {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -65,13 +56,6 @@ export function BottomNav() {
         <NavLink to="/feed" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
           <IconFeed />
           Лента
-        </NavLink>
-        <NavLink
-          to="/reminders"
-          className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}
-        >
-          <IconBell />
-          Напоминания
         </NavLink>
         <NavLink to="/account" className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
           <IconUser />

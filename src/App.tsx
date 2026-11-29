@@ -17,7 +17,6 @@ import { Feed } from './pages/Feed';
 import { Home } from './pages/Home';
 import { Lesson } from './pages/Lesson';
 import { Path } from './pages/Path';
-import { Reminders } from './pages/Reminders';
 import { VerifyEmail } from './pages/VerifyEmail';
 
 function ScrollToTop() {
@@ -89,7 +88,7 @@ export default function App() {
           path="/feed"
           element={<Feed userName={auth.user.displayName} gender={auth.user.gender} />}
         />
-        <Route path="/reminders" element={<Reminders />} />
+        <Route path="/reminders" element={<Navigate to="/account" replace />} />
         <Route
           path="/account"
           element={

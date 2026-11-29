@@ -16,7 +16,8 @@ import {
   type ReminderSettings,
 } from '../lib/notifications';
 
-export function Reminders() {
+/** Reminder controls — used inside Account */
+export function RemindersPanel() {
   const [settings, setSettings] = useState<ReminderSettings>(() => loadReminderSettings());
   const [status, setStatus] = useState('');
   const [testing, setTesting] = useState(false);
@@ -65,7 +66,6 @@ export function Reminders() {
     };
   }, []);
 
-  // In-app backup alert when due (helps if system banner is blocked)
   useEffect(() => {
     if (!settings.enabled) return;
     const now = new Date();
@@ -144,7 +144,9 @@ export function Reminders() {
       });
       if (result === 'ok') {
         setInAppBanner('Проверка: системное уведомление отправлено.');
-        setStatus('Тест отправлен. Если баннера сверху нет — проверь Фокус/Не беспокоить и разрешение уведомлений для Кодшаг.');
+        setStatus(
+          'Тест отправлен. Если баннера сверху нет — проверь Фокус/Не беспокоить и разрешение уведомлений для Кодшаг.',
+        );
       } else {
         setStatus(`Не вышло показать уведомление (${result}).`);
       }
@@ -172,143 +174,124 @@ export function Reminders() {
       : null;
 
   return (
-    <>
-      <header className="page-head fade-up">
-        <div className="brand-mark">Кодшаг</div>
-        <h1>Напоминания</h1>
-        <p className="muted" style={{ margin: 0 }}>
-          На iPhone сигнал приходит, только пока приложение открыто на экране.
+    <div className="reminders-panel" style={{ display: 'grid', gap: 12 }}>
+      {inAppBanner ? (
+        <div className="tile tile-strong" style={{ margin: 0 }}>
+          <h3 style={{ fontStyle: 'italic', fontSize: '1.25rem', margin: 0 }}>{inAppBanner}</h3>
+          <button
+            type="button"
+            className="btn btn-on-strong"
+            style={{ marginTop: 12 }}
+            onClick={() => setInAppBanner(null)}
+          >
+            Понятно
+          </button>
+        </div>
+      ) : null}
+
+      <p className="muted" style={{ margin: 0 }}>
+        На iPhone сигнал приходит, только пока приложение открыто на экране. Для проверки: включи →
+        «Через 1 минуту» → не уходи из Кодшаг.
+      </p>
+
+      {!supported ? (
+        <p style={{ margin: 0 }}>
+          Уведомления недоступны. Открой Кодшаг с иконки на домашнем экране (iOS 16.4+).
         </p>
-      </header>
+      ) : null}
 
-      <section className="bento section">
-        {inAppBanner ? (
-          <div className="tile tile-strong">
-            <h3 style={{ fontStyle: 'italic', fontSize: '1.35rem', margin: 0 }}>{inAppBanner}</h3>
-            <button
-              type="button"
-              className="btn btn-on-strong"
-              style={{ marginTop: 12 }}
-              onClick={() => setInAppBanner(null)}
-            >
-              Понятно
-            </button>
+      {ios && !standalone ? (
+        <p style={{ margin: 0 }}>
+          Сейчас открыто не как приложение. Закрой Safari и зайди в Кодшаг с домашнего экрана.
+        </p>
+      ) : null}
+
+      <div className="toggle-row">
+        <div>
+          <strong
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontStyle: 'italic',
+              fontSize: '1.15rem',
+            }}
+          >
+            Ежедневная учёба
+          </strong>
+          <div className="muted" style={{ fontSize: '0.9rem' }}>
+            {settings.enabled ? 'Включено' : 'Выключено'}
+            {settings.enabled
+              ? ` · ${formatTime(settings.hour, settings.minute)}${countdown ? ` · ${countdown}` : ''}`
+              : ''}
           </div>
-        ) : null}
-
-        <div className="tile tile-mid">
-          <h3 style={{ fontStyle: 'italic', fontSize: '1.25rem' }}>Почему минута могла молчать</h3>
-          <p className="muted" style={{ marginTop: 0 }}>
-            iPhone останавливает таймеры, когда Кодшаг свёрнут или экран заблокирован. Для проверки:
-            включи уведомления → «Через 1 минуту» → не уходи из приложения.
-          </p>
         </div>
+        <button
+          type="button"
+          className={`switch${settings.enabled ? ' on' : ''}`}
+          aria-label="Переключить напоминания"
+          onClick={() => {
+            if (settings.enabled) disable();
+            else void enable();
+          }}
+        />
+      </div>
 
-        {!supported ? (
-          <div className="tile">
-            <p style={{ margin: 0 }}>
-              Уведомления недоступны. Открой Кодшаг с иконки на домашнем экране (iOS 16.4+).
-            </p>
+      <label className="field">
+        <span>Время</span>
+        <input
+          type="time"
+          value={formatTime(settings.hour, settings.minute)}
+          onChange={(e) => {
+            const [h, m] = e.target.value.split(':').map(Number);
+            setSettings((s) => ({
+              ...s,
+              hour: Number.isFinite(h) ? h : 0,
+              minute: Number.isFinite(m) ? m : 0,
+            }));
+          }}
+        />
+      </label>
+
+      {settings.enabled && countdown ? (
+        <div>
+          <div className="muted" style={{ fontSize: '0.85rem' }}>
+            До сигнала
           </div>
-        ) : null}
-
-        {ios && !standalone ? (
-          <div className="tile">
-            <p style={{ margin: 0 }}>
-              Сейчас открыто не как приложение. Закрой Safari и зайди в Кодшаг с домашнего экрана.
-            </p>
-          </div>
-        ) : null}
-
-        <div className="tile tile-soft" style={{ display: 'grid', gap: 16 }}>
-          <div className="toggle-row">
-            <div>
-              <strong
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontStyle: 'italic',
-                  fontSize: '1.2rem',
-                }}
-              >
-                Ежедневная учёба
-              </strong>
-              <div className="muted" style={{ fontSize: '0.9rem' }}>
-                {settings.enabled ? 'Включено' : 'Выключено'}
-                {settings.enabled
-                  ? ` · ${formatTime(settings.hour, settings.minute)}${countdown ? ` · ${countdown}` : ''}`
-                  : ''}
-              </div>
-            </div>
-            <button
-              type="button"
-              className={`switch${settings.enabled ? ' on' : ''}`}
-              aria-label="Переключить напоминания"
-              onClick={() => {
-                if (settings.enabled) disable();
-                else void enable();
-              }}
-            />
-          </div>
-
-          <label className="field">
-            <span>Время</span>
-            <input
-              type="time"
-              value={formatTime(settings.hour, settings.minute)}
-              onChange={(e) => {
-                const [h, m] = e.target.value.split(':').map(Number);
-                setSettings((s) => ({
-                  ...s,
-                  hour: Number.isFinite(h) ? h : 0,
-                  minute: Number.isFinite(m) ? m : 0,
-                }));
-              }}
-            />
-          </label>
-
-          {settings.enabled && countdown ? (
-            <div className="tile" style={{ padding: 14 }}>
-              <div className="muted" style={{ fontSize: '0.85rem' }}>
-                До сигнала
-              </div>
-              <strong
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontStyle: 'italic',
-                  fontSize: '1.8rem',
-                }}
-              >
-                {countdown}
-              </strong>
-            </div>
-          ) : null}
-
-          <div style={{ display: 'grid', gap: 10 }}>
-            {!settings.enabled ? (
-              <button type="button" className="btn btn-primary" onClick={() => void enable()}>
-                Включить уведомления
-              </button>
-            ) : (
-              <button type="button" className="btn btn-ghost" onClick={disable}>
-                Выключить
-              </button>
-            )}
-            <button type="button" className="btn btn-ghost" onClick={setInOneMinute}>
-              Через 1 минуту
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={testing}
-              onClick={() => void testNow()}
-            >
-              {testing ? 'Отправляю…' : 'Проверить сейчас'}
-            </button>
-          </div>
-
-          {status ? <p style={{ margin: 0 }}>{status}</p> : null}
+          <strong
+            style={{
+              fontFamily: 'var(--font-display)',
+              fontStyle: 'italic',
+              fontSize: '1.6rem',
+            }}
+          >
+            {countdown}
+          </strong>
         </div>
-      </section>
-    </>
+      ) : null}
+
+      <div className="cta-row" style={{ flexWrap: 'wrap' }}>
+        {!settings.enabled ? (
+          <button type="button" className="btn btn-primary" onClick={() => void enable()}>
+            Включить
+          </button>
+        ) : (
+          <button type="button" className="btn btn-ghost" onClick={disable}>
+            Выключить
+          </button>
+        )}
+        <button type="button" className="btn btn-ghost" onClick={setInOneMinute}>
+          Через 1 минуту
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={testing}
+          onClick={() => void testNow()}
+        >
+          {testing ? 'Отправляю…' : 'Проверить'}
+        </button>
+      </div>
+
+      {status ? <p style={{ margin: 0 }}>{status}</p> : null}
+    </div>
   );
 }

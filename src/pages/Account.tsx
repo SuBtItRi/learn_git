@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { RemindersPanel } from '../components/RemindersPanel';
 import type { AuthUser } from '../lib/auth';
 import {
   GENDER_OPTIONS,
@@ -176,6 +177,13 @@ export function Account({
             ))}
           </div>
         )}
+      </div>
+
+      <div className="tile">
+        <h2 style={{ fontSize: '1.25rem', fontStyle: 'italic' }}>Напоминания</h2>
+        <div style={{ marginTop: 10 }}>
+          <RemindersPanel />
+        </div>
       </div>
 
       <div className="tile">
