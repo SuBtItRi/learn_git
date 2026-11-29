@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Practice } from '../data/types';
+import { runUserCode } from '../lib/pythonRunner';
 
 function normalize(s: string) {
   return s
@@ -36,7 +37,6 @@ function isCorrect(practice: Practice, value: string): boolean {
 
     if (!parts.length) return false;
 
-    // All required fragments must appear, in order, without extra words in between leftovers.
     let rest = v;
     for (const part of parts) {
       const p = softCode(part);
@@ -45,7 +45,6 @@ function isCorrect(practice: Practice, value: string): boolean {
       rest = rest.slice(0, idx) + rest.slice(idx + p.length);
     }
 
-    // Extra letters/words (маты, мусор) → неверно. Скобки/кавычки можно оставить.
     return lettersLeft(rest).length === 0;
   }
 
@@ -55,6 +54,8 @@ function isCorrect(practice: Practice, value: string): boolean {
   }
   return normalize(String(answer ?? '')) === normalize(value);
 }
+
+type ConsoleState = { status: 'idle' | 'loading' | 'ok' | 'err'; text: string };
 
 export function PracticeView({
   items,
@@ -67,16 +68,36 @@ export function PracticeView({
 }) {
   const [selected, setSelected] = useState<Record<string, string>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [consoles, setConsoles] = useState<Record<string, ConsoleState>>({});
+  const [runningId, setRunningId] = useState<string | null>(null);
 
   const solvedCount = useMemo(
     () => items.filter((p) => doneIds.includes(p.id)).length,
     [items, doneIds],
   );
 
+  async function runCode(practiceId: string, code: string) {
+    setRunningId(practiceId);
+    setConsoles((c) => ({
+      ...c,
+      [practiceId]: { status: 'loading', text: 'Запускаю Python…' },
+    }));
+    const result = await runUserCode(code);
+    setConsoles((c) => ({
+      ...c,
+      [practiceId]: {
+        status: result.ok ? 'ok' : 'err',
+        text: result.output,
+      },
+    }));
+    setRunningId(null);
+    return result;
+  }
+
   return (
     <div className="fade-up" style={{ display: 'grid', gap: 12 }}>
       <p className="muted" style={{ margin: 0 }}>
-        Практика: {solvedCount}/{items.length}. Пиши код сама — подглядывать в теорию можно.
+        Практика: {solvedCount}/{items.length}. Пиши код сама — снизу консоль покажет результат.
       </p>
       {items.map((practice, index) => {
         const value =
@@ -86,6 +107,8 @@ export function PracticeView({
         const alreadyDone = doneIds.includes(practice.id);
         const okNow = isCorrect(practice, value);
         const showFeedback = wasChecked || alreadyDone;
+        const con = consoles[practice.id] ?? { status: 'idle' as const, text: '' };
+        const isRunning = runningId === practice.id;
 
         let feedbackText = '';
         let feedbackOk = false;
@@ -153,17 +176,39 @@ export function PracticeView({
                     setChecked((c) => ({ ...c, [practice.id]: false }));
                   }}
                 />
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={!value.trim()}
-                  onClick={() => {
-                    setChecked((c) => ({ ...c, [practice.id]: true }));
-                    if (isCorrect(practice, value)) onSolved(practice.id);
-                  }}
-                >
-                  Проверить код
-                </button>
+
+                <div className="code-actions">
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    disabled={!value.trim() || isRunning}
+                    onClick={() => void runCode(practice.id, value)}
+                  >
+                    {isRunning ? 'Запуск…' : '▶ Запустить'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={!value.trim() || isRunning}
+                    onClick={() => {
+                      setChecked((c) => ({ ...c, [practice.id]: true }));
+                      if (isCorrect(practice, value)) onSolved(practice.id);
+                      void runCode(practice.id, value);
+                    }}
+                  >
+                    Проверить код
+                  </button>
+                </div>
+
+                <div className={`code-console code-console-${con.status}`} aria-live="polite">
+                  <div className="code-console-head">
+                    <span>Консоль</span>
+                    <span className="code-console-lang">Python</span>
+                  </div>
+                  <pre className="code-console-body">
+                    {con.text || 'Нажми «Запустить» — здесь будет вывод, как в терминале.'}
+                  </pre>
+                </div>
               </div>
             ) : (
               <div className="field">
