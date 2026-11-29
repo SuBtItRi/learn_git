@@ -343,6 +343,7 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
   }, [chatLog, chatThinking, session.step]);
 
   const showFab = !acquaintance && (session.step === 'minimized' || hideExpanded);
+  const compactFab = onLesson || onExam;
   const quickChips = CHAT_QUICK[chatPhase].map((chip) => {
     if (chip.includes('Готов')) {
       return gender === 'male' ? 'Готов учиться' : 'Готова учиться';
@@ -350,11 +351,23 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
     return chip;
   });
 
+  useEffect(() => {
+    const root = document.body;
+    if (showFab) {
+      root.dataset.miraFab = compactFab ? 'compact' : 'full';
+    } else {
+      delete root.dataset.miraFab;
+    }
+    return () => {
+      delete root.dataset.miraFab;
+    };
+  }, [showFab, compactFab]);
+
   if (showFab) {
     return (
       <button
         type="button"
-        className="mira-fab"
+        className={`mira-fab${compactFab ? ' mira-fab-compact' : ''}`}
         onClick={reopen}
         aria-label={`Открыть диалог с ${teacherName}`}
       >

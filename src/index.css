@@ -925,12 +925,36 @@ button {
 .theory {
   display: grid;
   gap: 14px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .theory p,
 .callout,
 .theory li {
   line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+/* Keep lesson text clear of floating Mira */
+body[data-mira-fab] .theory,
+body[data-mira-fab] .practice,
+body[data-mira-fab] .page-head,
+body[data-mira-fab] .lesson-nav {
+  padding-right: 0.25rem;
+}
+
+body[data-mira-fab='full'] .app-shell {
+  padding-right: max(var(--page-pad-x), env(safe-area-inset-right), 6.5rem);
+}
+
+body[data-mira-fab='compact'] .app-shell {
+  padding-right: max(var(--page-pad-x), env(safe-area-inset-right), 4.75rem);
 }
 
 .theory-foot {
@@ -1541,6 +1565,34 @@ button {
   background: transparent;
   box-shadow: none;
   animation: mira-bob 3.6s ease-in-out infinite;
+  pointer-events: auto;
+}
+
+/* On lessons: small avatar so theory stays readable */
+.mira-fab-compact {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 248, 250, 0.92);
+  border: 1.5px solid var(--line);
+  box-shadow: 0 8px 20px rgba(74, 45, 56, 0.18);
+  animation: none;
+  bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom));
+}
+
+.mira-fab-compact .mira-fab-img {
+  object-fit: cover;
+  object-position: top center;
+  transform: scale(1.15);
+  filter: none;
+}
+
+.mira-fab-compact .mira-fab-dot {
+  top: 4px;
+  right: 4px;
+  width: 10px;
+  height: 10px;
 }
 
 .mira-fab-img {
