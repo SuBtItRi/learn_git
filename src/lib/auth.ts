@@ -10,6 +10,8 @@ import {
 } from 'firebase/auth';
 import { pullCloudUserData, pushCloudUserData, syncDown } from './cloudSync';
 import { getFirebaseAuth, initFirebase, isFirebaseReady } from './firebase';
+import type { UserGender } from './gender';
+import { studentWord } from './gender';
 import { setCurrentUserId } from './storageKeys';
 
 export type AuthUser = {
@@ -18,6 +20,7 @@ export type AuthUser = {
   email: string;
   displayName: string;
   emailVerified: boolean;
+  gender?: UserGender | null;
   metMira?: boolean;
   miraGoal?: string;
   createdAt: string;
@@ -27,16 +30,25 @@ export type AuthResult =
   | { ok: true; user: AuthUser }
   | { ok: false; error: string };
 
-let profileCache: Record<string, { metMira?: boolean; miraGoal?: string }> = {};
+type ProfileExtra = {
+  metMira?: boolean;
+  miraGoal?: string;
+  gender?: UserGender | null;
+};
+
+let profileCache: Record<string, ProfileExtra> = {};
 
 function mapUser(user: User): AuthUser {
   const extra = profileCache[user.uid] ?? {};
+  const gender = extra.gender ?? null;
   return {
     id: user.uid,
     login: user.email?.split('@')[0] ?? user.uid.slice(0, 8),
     email: user.email ?? '',
-    displayName: user.displayName || user.email?.split('@')[0] || 'Ученица',
+    displayName:
+      user.displayName || user.email?.split('@')[0] || studentWord(gender),
     emailVerified: user.emailVerified,
+    gender,
     metMira: extra.metMira,
     miraGoal: extra.miraGoal,
     createdAt: user.metadata.creationTime ?? new Date().toISOString(),
@@ -88,6 +100,7 @@ export function subscribeAuth(cb: (user: AuthUser | null) => void): () => void {
         profileCache[fbUser.uid] = {
           metMira: data.metMira,
           miraGoal: data.miraGoal,
+          gender: data.gender ?? null,
         };
       }
     } catch {
@@ -139,6 +152,7 @@ export async function loginAccount(emailRaw: string, password: string): Promise<
         profileCache[cred.user.uid] = {
           metMira: data.metMira,
           miraGoal: data.miraGoal,
+          gender: data.gender ?? null,
         };
       }
     }
@@ -186,11 +200,26 @@ export function getSessionUser(): AuthUser | null {
 export function updateDisplayName(displayName: string): AuthUser | null {
   const user = getFirebaseAuth().currentUser;
   if (!user) return null;
-  const name = displayName.trim().slice(0, 40) || user.email?.split('@')[0] || 'Ученица';
+  const gender = profileCache[user.uid]?.gender;
+  const name =
+    displayName.trim().slice(0, 40) ||
+    user.email?.split('@')[0] ||
+    studentWord(gender);
   void updateProfile(user, { displayName: name });
   void pushCloudUserData(user.uid, { displayName: name });
   const mapped = mapUser(user);
   return { ...mapped, displayName: name };
+}
+
+export function updateGender(gender: UserGender): AuthUser | null {
+  const user = getFirebaseAuth().currentUser;
+  if (!user) return null;
+  profileCache[user.uid] = {
+    ...(profileCache[user.uid] ?? {}),
+    gender,
+  };
+  void pushCloudUserData(user.uid, { gender });
+  return mapUser(user);
 }
 
 export function markMetMira(goal?: string): AuthUser | null {

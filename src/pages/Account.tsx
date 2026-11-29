@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { AuthUser } from '../lib/auth';
+import { GENDER_OPTIONS, type UserGender } from '../lib/gender';
 import {
   exportCurrentAccountBackup,
   importAccountBackup,
@@ -12,10 +13,18 @@ type Props = {
   progress: ProgressState;
   onLogout: () => void;
   onRename: (name: string) => void;
+  onSetGender: (gender: UserGender) => void;
   onImported: () => void;
 };
 
-export function Account({ user, progress, onLogout, onRename, onImported }: Props) {
+export function Account({
+  user,
+  progress,
+  onLogout,
+  onRename,
+  onSetGender,
+  onImported,
+}: Props) {
   const [name, setName] = useState(user.displayName);
   const [status, setStatus] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
@@ -23,6 +32,11 @@ export function Account({ user, progress, onLogout, onRename, onImported }: Prop
   function saveName() {
     onRename(name);
     setStatus('Имя сохранено');
+  }
+
+  function saveGender(gender: UserGender) {
+    onSetGender(gender);
+    setStatus('Пол сохранён');
   }
 
   function downloadBackup() {
@@ -88,6 +102,23 @@ export function Account({ user, progress, onLogout, onRename, onImported }: Prop
         <button type="button" className="btn btn-primary" style={{ marginTop: 12 }} onClick={saveName}>
           Сохранить имя
         </button>
+        <p className="muted" style={{ margin: '16px 0 8px' }}>
+          Пол — чтобы Мира правильно к тебе обращалась
+        </p>
+        <div className="cta-row" style={{ flexWrap: 'wrap' }}>
+          {GENDER_OPTIONS.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              className={
+                user.gender === opt.id ? 'btn btn-primary' : 'btn btn-ghost'
+              }
+              onClick={() => saveGender(opt.id)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="tile">

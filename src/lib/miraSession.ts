@@ -7,6 +7,7 @@ export type MiraStep =
   | 'intro'
   | 'meet-name'
   | 'meet-name-edit'
+  | 'meet-gender'
   | 'meet-why'
   | 'welcome-back'
   | 'mood'
@@ -132,9 +133,23 @@ export function welcomeBackSession(userName: string): MiraSession {
   };
 }
 
+export function genderAskSession(userName: string): MiraSession {
+  return {
+    step: 'meet-gender',
+    mood: null,
+    emotion: 'care',
+    message: `${userName || 'Привет'}, подскажи пол — так мне проще правильно к тебе обращаться.`,
+    postponeKind: null,
+    readyToday: false,
+    dayKey: todayKey(),
+    goal: null,
+  };
+}
+
 /** Build the right first Mira dialogue right after login/register. */
 export function sessionAfterAuth(user: AuthUser): MiraSession {
   if (!user.metMira) return introSession(user.displayName);
+  if (!user.gender) return genderAskSession(user.displayName);
   return welcomeBackSession(user.displayName);
 }
 
@@ -173,6 +188,7 @@ export function isAcquaintanceStep(step: MiraStep): boolean {
     step === 'intro' ||
     step === 'meet-name' ||
     step === 'meet-name-edit' ||
+    step === 'meet-gender' ||
     step === 'meet-why' ||
     step === 'welcome-back'
   );

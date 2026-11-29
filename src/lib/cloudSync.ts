@@ -1,5 +1,6 @@
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { getDb, isFirebaseReady } from './firebase';
+import type { UserGender } from './gender';
 import type { MiraSession } from './miraSession';
 import type { ReminderSettings } from './notifications';
 import type { ProgressState } from './progress';
@@ -17,6 +18,7 @@ type CloudBundle = {
   mira: MiraSession;
   reminders: ReminderSettings;
   displayName?: string;
+  gender?: UserGender | null;
   metMira?: boolean;
   miraGoal?: string;
   updatedAt: string;

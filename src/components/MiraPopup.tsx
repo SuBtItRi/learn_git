@@ -5,6 +5,13 @@ import { teacherName } from '../data/teacherTips';
 import type { AuthUser } from '../lib/auth';
 import { syncMiraUp } from '../lib/cloudSync';
 import {
+  GENDER_OPTIONS,
+  readyWord,
+  readyWordCap,
+  tiredLabel,
+  type UserGender,
+} from '../lib/gender';
+import {
   formatTime,
   loadReminderSettings,
   requestPermission,
@@ -30,6 +37,7 @@ type Props = {
   progress: ProgressState;
   user: AuthUser;
   onRename: (name: string) => AuthUser | null | void;
+  onSetGender: (gender: UserGender) => AuthUser | null | void;
   onMetMira: (goal?: string) => AuthUser | null | void;
 };
 
@@ -64,7 +72,7 @@ async function armReminder(hour: number, minute: number, tomorrow: boolean) {
   return permission;
 }
 
-export function MiraPopup({ progress, user, onRename, onMetMira }: Props) {
+export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: Props) {
   const navigate = useNavigate();
   const location = useLocation();
   const [session, setSession] = useState<MiraSession>(() => loadMiraSession());
@@ -72,6 +80,14 @@ export function MiraPopup({ progress, user, onRename, onMetMira }: Props) {
   const [hour, setHour] = useState(() => defaultPostponeTime(false).hour);
   const [minute, setMinute] = useState(() => defaultPostponeTime(false).minute);
   const [nameDraft, setNameDraft] = useState(user.displayName);
+  const gender = user.gender;
+  const moodOptions = useMemo(
+    () =>
+      MOOD_OPTIONS.map((opt) =>
+        opt.id === 'tired' ? { ...opt, label: tiredLabel(gender) } : opt,
+      ),
+    [gender],
+  );
 
   useEffect(() => {
     saveMiraSession(session);
@@ -80,6 +96,21 @@ export function MiraPopup({ progress, user, onRename, onMetMira }: Props) {
     }, 500);
     return () => window.clearTimeout(t);
   }, [session, user.id]);
+
+  useEffect(() => {
+    if (user.gender) return;
+    if (session.step === 'meet-gender') return;
+    if (
+      session.step === 'intro' ||
+      session.step === 'meet-name' ||
+      session.step === 'meet-name-edit'
+    ) {
+      return;
+    }
+    if (user.metMira || session.step === 'meet-why') {
+      askGender();
+    }
+  }, [user.gender, user.metMira]);
 
   const onLesson = location.pathname.startsWith('/lesson/');
   const onExam = location.pathname.startsWith('/exam/');
@@ -111,12 +142,16 @@ export function MiraPopup({ progress, user, onRename, onMetMira }: Props) {
     });
   }
 
-  function confirmName() {
+  function askGender(name = user.displayName) {
     patch({
-      step: 'meet-why',
-      emotion: 'happy',
-      message: `Приятно познакомиться, ${user.displayName}! А зачем ты здесь — чтобы я подобрала темп?`,
+      step: 'meet-gender',
+      emotion: 'care',
+      message: `${name}, подскажи пол — так мне проще правильно к тебе обращаться.`,
     });
+  }
+
+  function confirmName() {
+    askGender(user.displayName);
   }
 
   function openNameEdit() {
@@ -132,10 +167,24 @@ export function MiraPopup({ progress, user, onRename, onMetMira }: Props) {
     const cleaned = nameDraft.trim().slice(0, 40);
     if (!cleaned) return;
     onRename(cleaned);
+    askGender(cleaned);
+  }
+
+  function pickGender(next: UserGender) {
+    const opt = GENDER_OPTIONS.find((g) => g.id === next)!;
+    onSetGender(next);
+    if (user.metMira) {
+      patch({
+        step: 'mood',
+        emotion: 'happy',
+        message: `${opt.miraLine} А сейчас скажи: как настроение, ${user.displayName}?`,
+      });
+      return;
+    }
     patch({
       step: 'meet-why',
       emotion: 'happy',
-      message: `Запомнила, ${cleaned}! А зачем ты здесь — чтобы я подобрала темп?`,
+      message: `${opt.miraLine} А зачем ты здесь — чтобы я подобрала темп?`,
     });
   }
 
@@ -167,7 +216,7 @@ export function MiraPopup({ progress, user, onRename, onMetMira }: Props) {
   function afterMoodContinue() {
     patch({
       step: 'ready',
-      message: `${user.displayName}, готова приступить к уроку?`,
+      message: `${user.displayName}, ${readyWord(gender)} приступить к уроку?`,
       emotion: session.mood === 'great' ? 'happy' : session.mood === 'sad' ? 'care' : session.emotion,
     });
   }
@@ -235,7 +284,7 @@ export function MiraPopup({ progress, user, onRename, onMetMira }: Props) {
       patch({
         step: 'ready',
         emotion: 'happy',
-        message: `Снова здесь, ${user.displayName}! Готова продолжить урок?`,
+        message: `Снова здесь, ${user.displayName}! ${readyWordCap(gender)} продолжить урок?`,
       });
       return;
     }
@@ -243,7 +292,7 @@ export function MiraPopup({ progress, user, onRename, onMetMira }: Props) {
       patch({
         step: 'ready',
         emotion: session.emotion,
-        message: `${user.displayName}, готова приступить к уроку?`,
+        message: `${user.displayName}, ${readyWord(gender)} приступить к уроку?`,
       });
       return;
     }
@@ -335,6 +384,18 @@ export function MiraPopup({ progress, user, onRename, onMetMira }: Props) {
               </div>
             )}
 
+            {session.step === 'meet-gender' &&
+              GENDER_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className="btn btn-ghost mira-choice"
+                  onClick={() => pickGender(opt.id)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+
             {session.step === 'meet-why' &&
               GOAL_OPTIONS.map((opt) => (
                 <button
@@ -354,7 +415,7 @@ export function MiraPopup({ progress, user, onRename, onMetMira }: Props) {
             )}
 
             {session.step === 'mood' &&
-              MOOD_OPTIONS.map((opt) => (
+              moodOptions.map((opt) => (
                 <button
                   key={opt.id}
                   type="button"
@@ -374,7 +435,7 @@ export function MiraPopup({ progress, user, onRename, onMetMira }: Props) {
             {session.step === 'ready' && (
               <>
                 <button type="button" className="btn btn-primary" onClick={sayReady} disabled={busy}>
-                  Да, готова
+                  Да, {readyWord(gender)}
                 </button>
                 <button
                   type="button"

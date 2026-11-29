@@ -10,8 +10,10 @@ import {
   resendVerificationEmail,
   subscribeAuth,
   updateDisplayName,
+  updateGender,
   type AuthUser,
 } from '../lib/auth';
+import type { UserGender } from '../lib/gender';
 import { saveMiraSession, sessionAfterAuth } from '../lib/miraSession';
 import { migrateLegacyDataToUser } from '../lib/userData';
 
@@ -93,6 +95,12 @@ export function useAuth() {
     return next;
   }
 
+  function setGender(gender: UserGender) {
+    const next = updateGender(gender);
+    if (next) setUser({ ...next });
+    return next;
+  }
+
   function finishAcquaintance(goal?: string) {
     const next = markMetMira(goal);
     if (next) setUser({ ...next });
@@ -150,6 +158,7 @@ export function useAuth() {
     login,
     logout,
     rename,
+    setGender,
     finishAcquaintance,
     resendVerify,
     checkVerified,

@@ -101,6 +101,7 @@ export default function App() {
               progress={progress}
               onLogout={() => void auth.logout()}
               onRename={auth.rename}
+              onSetGender={auth.setGender}
               onImported={reload}
             />
           }
@@ -127,6 +128,7 @@ export default function App() {
         progress={progress}
         user={auth.user}
         onRename={auth.rename}
+        onSetGender={auth.setGender}
         onMetMira={auth.finishAcquaintance}
       />
       <BottomNav />
