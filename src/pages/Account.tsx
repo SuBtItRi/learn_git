@@ -31,13 +31,29 @@ export function Account({
   onImported,
 }: Props) {
   const [name, setName] = useState(user.displayName);
+  const [editingName, setEditingName] = useState(false);
   const [status, setStatus] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const gender = resolveGender(user.gender, loadStoredGender(user.id));
 
+  function beginEditName() {
+    setName(user.displayName);
+    setEditingName(true);
+    setStatus('');
+  }
+
   function saveName() {
-    onRename(name);
+    const cleaned = name.trim().slice(0, 40);
+    if (!cleaned) return;
+    onRename(cleaned);
+    setName(cleaned);
+    setEditingName(false);
     setStatus('Имя сохранено');
+  }
+
+  function cancelEditName() {
+    setName(user.displayName);
+    setEditingName(false);
   }
 
   function saveGender(gender: UserGender) {
@@ -101,13 +117,41 @@ export function Account({
 
       <div className="tile">
         <h2 style={{ fontSize: '1.25rem', fontStyle: 'italic' }}>Как к тебе обращаться</h2>
-        <label className="field" style={{ marginTop: 10 }}>
-          <span>Имя</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} />
-        </label>
-        <button type="button" className="btn btn-primary" style={{ marginTop: 12 }} onClick={saveName}>
-          Сохранить имя
-        </button>
+        {editingName ? (
+          <>
+            <label className="field" style={{ marginTop: 10 }}>
+              <span>Имя</span>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={40}
+                autoFocus
+              />
+            </label>
+            <div className="cta-row" style={{ marginTop: 12 }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={saveName}
+                disabled={!name.trim()}
+              >
+                Сохранить имя
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={cancelEditName}>
+                Отмена
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="account-name-row" style={{ marginTop: 12 }}>
+            <p className="account-name-value" style={{ margin: '0 0 10px' }}>
+              {user.displayName}
+            </p>
+            <button type="button" className="btn btn-ghost account-edit-chip" onClick={beginEditName}>
+              Изменить имя
+            </button>
+          </div>
+        )}
         <p className="muted" style={{ margin: '16px 0 8px' }}>
           Пол — чтобы Мира правильно к тебе обращалась
         </p>
@@ -116,9 +160,7 @@ export function Account({
             <button
               key={opt.id}
               type="button"
-              className={
-                gender === opt.id ? 'btn btn-primary' : 'btn btn-ghost'
-              }
+              className={gender === opt.id ? 'btn btn-primary' : 'btn btn-ghost'}
               onClick={() => saveGender(opt.id)}
             >
               {opt.label}

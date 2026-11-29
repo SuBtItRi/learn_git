@@ -263,6 +263,21 @@ button {
   border: 1.5px solid var(--line);
 }
 
+.account-name-value {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-style: italic;
+  color: var(--ink);
+}
+
+.account-edit-chip {
+  width: auto;
+  align-self: start;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+}
+
 .btn-on-strong {
   background: #fff8fa;
   color: var(--brand-deep);
