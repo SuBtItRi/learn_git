@@ -53,8 +53,9 @@ export function writeCode(
   mustInclude: string[],
   starterCode = '',
   hint?: string,
+  answer?: string | string[],
 ): Practice {
-  return { id, kind: 'code', prompt, mustInclude, starterCode, hint };
+  return { id, kind: 'code', prompt, mustInclude, starterCode, hint, answer };
 }
 
 /** Turns a topic into several micro-lessons: theory + practice drills */

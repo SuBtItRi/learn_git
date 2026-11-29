@@ -23,7 +23,14 @@ export const pakBlocks: Block[] = [
         sample: `# Python\nprint("Привет, ПАК")\n\n// C++\n#include <iostream>\nint main() {\n  std::cout << "Привет, ПАК";\n}`,
         practices: [
           choice('x', 'Python чаще выбирают для…', ['Быстрого старта и скриптов', 'Только пайки плат', 'Замены HTTP'], 'Быстрого старта и скриптов'),
-          writeCode('x', 'Python: print Привет', ['print(', 'привет']),
+          writeCode(
+            'x',
+            'Python: print Привет',
+            ['print(', 'привет'],
+            '',
+            "Напиши: print('Привет')",
+            ["print('Привет')", 'print("Привет")', "print('привет')", 'print("привет")'],
+          ),
         ],
         drillTitles: ['Первый вывод', 'Смысл программы', 'Python vs C++ идея'],
       }),

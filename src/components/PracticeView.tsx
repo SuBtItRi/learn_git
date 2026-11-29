@@ -12,15 +12,43 @@ function normalize(s: string) {
 
 function softCode(s: string) {
   return normalize(s)
-    .replace(/\s*([{};,:()=<>/])\s*/g, '$1')
-    .replace(/"/g, "'");
+    .replace(/\s*([{};,:()=<>+/])\s*/g, '$1')
+    .replace(/"/g, "'")
+    .replace(/\s+/g, '');
+}
+
+function lettersLeft(s: string) {
+  return s.replace(/[^a-z0-9а-яё_]/gi, '');
 }
 
 function isCorrect(practice: Practice, value: string): boolean {
-  if (practice.kind === 'code' && practice.mustInclude?.length) {
-    const v = softCode(value);
-    return practice.mustInclude.every((part) => v.includes(softCode(part)));
+  const raw = value.trim();
+  if (!raw) return false;
+
+  if (practice.kind === 'code') {
+    const v = softCode(raw);
+    const parts = practice.mustInclude ?? [];
+
+    if (practice.answer) {
+      const answers = Array.isArray(practice.answer) ? practice.answer : [practice.answer];
+      if (answers.some((a) => softCode(a) === v)) return true;
+    }
+
+    if (!parts.length) return false;
+
+    // All required fragments must appear, in order, without extra words in between leftovers.
+    let rest = v;
+    for (const part of parts) {
+      const p = softCode(part);
+      const idx = rest.indexOf(p);
+      if (idx < 0) return false;
+      rest = rest.slice(0, idx) + rest.slice(idx + p.length);
+    }
+
+    // Extra letters/words (маты, мусор) → неверно. Скобки/кавычки можно оставить.
+    return lettersLeft(rest).length === 0;
   }
+
   const answer = practice.answer;
   if (Array.isArray(answer)) {
     return answer.some((a) => normalize(a) === normalize(value));
@@ -56,7 +84,25 @@ export function PracticeView({
           (practice.kind === 'code' ? (practice.starterCode ?? '') : '');
         const wasChecked = checked[practice.id];
         const alreadyDone = doneIds.includes(practice.id);
-        const ok = wasChecked && isCorrect(practice, value);
+        const okNow = isCorrect(practice, value);
+        const showFeedback = wasChecked || alreadyDone;
+
+        let feedbackText = '';
+        let feedbackOk = false;
+        if (wasChecked) {
+          if (okNow) {
+            feedbackText = alreadyDone ? 'Верно — уже было зачтено' : 'Верно — Мира гордится';
+            feedbackOk = true;
+          } else {
+            feedbackText = alreadyDone
+              ? 'Сейчас код неверный (раньше задание уже зачтено)'
+              : 'Почти! Глянь теорию и поправь';
+            feedbackOk = false;
+          }
+        } else if (alreadyDone) {
+          feedbackText = 'Уже зачтено. Можно переписать и проверить снова.';
+          feedbackOk = true;
+        }
 
         return (
           <article className="practice-card" key={practice.id}>
@@ -102,15 +148,15 @@ export function PracticeView({
                   autoCorrect="off"
                   value={value}
                   placeholder={practice.placeholder ?? 'Пиши код здесь…'}
-                  disabled={alreadyDone}
-                  onChange={(e) =>
-                    setSelected((s) => ({ ...s, [practice.id]: e.target.value }))
-                  }
+                  onChange={(e) => {
+                    setSelected((s) => ({ ...s, [practice.id]: e.target.value }));
+                    setChecked((c) => ({ ...c, [practice.id]: false }));
+                  }}
                 />
                 <button
                   type="button"
                   className="btn btn-primary"
-                  disabled={alreadyDone || !value.trim()}
+                  disabled={!value.trim()}
                   onClick={() => {
                     setChecked((c) => ({ ...c, [practice.id]: true }));
                     if (isCorrect(practice, value)) onSolved(practice.id);
@@ -124,10 +170,10 @@ export function PracticeView({
                 <input
                   value={value}
                   placeholder={practice.placeholder ?? 'Ответ'}
-                  disabled={alreadyDone}
-                  onChange={(e) =>
-                    setSelected((s) => ({ ...s, [practice.id]: e.target.value }))
-                  }
+                  onChange={(e) => {
+                    setSelected((s) => ({ ...s, [practice.id]: e.target.value }));
+                    setChecked((c) => ({ ...c, [practice.id]: false }));
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
                       setChecked((c) => ({ ...c, [practice.id]: true }));
@@ -138,7 +184,7 @@ export function PracticeView({
                 <button
                   type="button"
                   className="btn btn-primary"
-                  disabled={alreadyDone || !value.trim()}
+                  disabled={!value.trim()}
                   onClick={() => {
                     setChecked((c) => ({ ...c, [practice.id]: true }));
                     if (isCorrect(practice, value)) onSolved(practice.id);
@@ -155,12 +201,8 @@ export function PracticeView({
               </p>
             ) : null}
 
-            {alreadyDone || wasChecked ? (
-              <p className={`feedback ${ok || alreadyDone ? 'ok' : 'bad'}`}>
-                {ok || alreadyDone
-                  ? 'Верно — Мира гордится'
-                  : 'Почти! Глянь теорию и поправь'}
-              </p>
+            {showFeedback && feedbackText ? (
+              <p className={`feedback ${feedbackOk ? 'ok' : 'bad'}`}>{feedbackText}</p>
             ) : null}
           </article>
         );
