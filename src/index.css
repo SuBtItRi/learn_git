@@ -996,6 +996,8 @@ button {
   min-width: 0;
   overflow-wrap: anywhere;
   word-break: break-word;
+  /* Room above bottom nav + Mira so last lines stay readable */
+  padding-bottom: calc(var(--mira-fab-size) + var(--mira-fab-gap) + 8px);
 }
 
 .theory > * {
@@ -1006,16 +1008,20 @@ button {
 .theory p,
 .callout,
 .theory li {
-  line-height: 1.55;
+  margin: 0;
+  line-height: 1.6;
   overflow-wrap: anywhere;
   word-break: break-word;
   max-width: 100%;
 }
 
-/* Keep lesson text clear of Mira, still full-width otherwise */
-body[data-mira-fab] .theory,
-body[data-mira-fab] .practice {
-  padding-right: calc(var(--mira-fab-size) + var(--mira-fab-gap));
+/* Do NOT shrink all theory for Mira — text stays full width.
+   Only keep space at the bottom where the FAB sits. */
+.practice {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding-bottom: calc(var(--mira-fab-size) + var(--mira-fab-gap) + 8px);
 }
 
 .theory-foot {
@@ -1112,11 +1118,14 @@ body[data-mira-fab] .practice {
   min-width: 0;
   width: 100%;
   box-sizing: border-box;
-  white-space: pre;
-  font-size: clamp(0.72rem, 2.8vw, 0.88rem);
+  /* Wrap long lines on phones so theory never stretches past the screen */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-size: clamp(0.78rem, 2.8vw, 0.9rem);
   line-height: 1.45;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  border: 1.5px solid #5a3a48;
+  border: 1.5px solid color-mix(in srgb, var(--line) 80%, #000);
 }
 
 .practice-card {

@@ -76,14 +76,9 @@ function buildTheory(opts: {
   tip?: string;
   sample?: string;
   sampleLabel?: string;
-  practiceHints?: string[];
 }): TheoryBlock[] {
   const theory: TheoryBlock[] = opts.intro.map(p);
   if (opts.points?.length) theory.push(list(...opts.points));
-  if (opts.practiceHints?.length) {
-    theory.push(p('После теории сделай практику ниже — задания ровно по этой теме:'));
-    theory.push(list(...opts.practiceHints));
-  }
   if (opts.tip) theory.push(tip(opts.tip));
   if (opts.sample) theory.push(code(opts.sample, opts.sampleLabel));
   return theory;
@@ -114,14 +109,12 @@ export function expandTopic(opts: {
   drills: DrillSpec[];
 }): Lesson[] {
   const baseId = `${opts.blockId}-${opts.slug}`;
-  const mainPracticeHints = opts.practices.map((pr) => pr.prompt);
   const theory = buildTheory({
     intro: opts.intro,
     points: opts.points,
     tip: opts.tip,
     sample: opts.sample,
     sampleLabel: opts.sampleLabel,
-    practiceHints: mainPracticeHints,
   });
 
   const mainPractices = withIds(baseId, opts.practices, 'p');
@@ -137,7 +130,6 @@ export function expandTopic(opts: {
       tip: drill.tip,
       sample: drill.sample,
       sampleLabel: drill.sampleLabel,
-      practiceHints: drill.practices.map((pr) => pr.prompt),
     });
     const drillPractices = withIds(drillId, drill.practices, 'p');
     // Touch uid so ids stay unique if callers rely on factory sequence elsewhere.
