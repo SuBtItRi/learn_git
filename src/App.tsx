@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BootSplash } from './components/BootSplash';
 import { BottomNav } from './components/BottomNav';
 import { MiraPopup } from './components/MiraPopup';
 import { useAuth } from './hooks/useAuth';
@@ -39,16 +40,7 @@ export default function App() {
   }, [auth.user?.id, auth.user?.emailVerified]);
 
   if (!auth.ready) {
-    return (
-      <div className="app-shell app-shell-auth">
-        <div className="auth-screen">
-          <div className="auth-card tile">
-            <p className="brand-mark">Кодшаг</p>
-            <p className="muted">Загрузка…</p>
-          </div>
-        </div>
-      </div>
-    );
+    return <BootSplash />;
   }
 
   if (!auth.user) {

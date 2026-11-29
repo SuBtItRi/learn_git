@@ -358,6 +358,131 @@ button {
   padding-bottom: max(24px, env(safe-area-inset-bottom));
 }
 
+.boot-splash {
+  position: relative;
+  width: 100%;
+  min-height: min(72dvh, 560px);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 32px 20px;
+  overflow: hidden;
+}
+
+.boot-splash-glow {
+  position: absolute;
+  inset: 18% 8% auto;
+  height: 220px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 248, 250, 0.95), transparent 68%),
+    radial-gradient(circle at 50% 60%, rgba(217, 138, 163, 0.35), transparent 70%);
+  filter: blur(8px);
+  pointer-events: none;
+  animation: boot-glow 2.8s ease-in-out infinite;
+}
+
+.boot-splash-icon {
+  position: relative;
+  z-index: 1;
+  width: 88px;
+  height: 88px;
+  border-radius: 22px;
+  object-fit: cover;
+  box-shadow: 0 14px 36px rgba(164, 68, 96, 0.22);
+  animation: boot-float 2.4s ease-in-out infinite;
+}
+
+.boot-splash-brand {
+  position: relative;
+  z-index: 1;
+  margin: 14px 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(2.4rem, 10vw, 3.1rem);
+  letter-spacing: -0.04em;
+  color: var(--brand-deep);
+  line-height: 1;
+}
+
+.boot-splash-line {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+.boot-splash-dots {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.boot-splash-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: 0.35;
+  animation: boot-dot 1.2s ease-in-out infinite;
+}
+
+.boot-splash-dots span:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.boot-splash-dots span:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+@keyframes boot-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes boot-glow {
+  0%,
+  100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes boot-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-splash-icon,
+  .boot-splash-glow,
+  .boot-splash-dots span {
+    animation: none;
+  }
+}
+
 .auth-screen {
   width: 100%;
   display: grid;
