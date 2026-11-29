@@ -14,6 +14,7 @@ export type MiraStep =
   | 'mood'
   | 'mood-reply'
   | 'ready'
+  | 'chat'
   | 'postpone-today'
   | 'postpone-tomorrow'
   | 'closing'

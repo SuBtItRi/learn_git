@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { curriculum } from '../data/curriculum';
 import { teacherName } from '../data/teacherTips';
@@ -8,7 +8,6 @@ import {
   GENDER_OPTIONS,
   loadStoredGender,
   readyWord,
-  readyWordCap,
   resolveGender,
   type UserGender,
 } from '../lib/gender';
@@ -20,6 +19,14 @@ import {
   saveReminderSettings,
   scheduleReminder,
 } from '../lib/notifications';
+import {
+  CHAT_QUICK,
+  detectChatPhase,
+  miraAiReply,
+  miraChatGreeting,
+  type ChatMessage,
+  type ChatPhase,
+} from '../lib/miraChat';
 import {
   defaultPostponeTime,
   GOAL_OPTIONS,
@@ -82,8 +89,17 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
   const [hour, setHour] = useState(() => defaultPostponeTime(false).hour);
   const [minute, setMinute] = useState(() => defaultPostponeTime(false).minute);
   const [nameDraft, setNameDraft] = useState(user.displayName);
+  const [chatLog, setChatLog] = useState<ChatMessage[]>([]);
+  const [chatInput, setChatInput] = useState('');
+  const [chatThinking, setChatThinking] = useState(false);
+  const chatEndRef = useRef<HTMLDivElement>(null);
   const gender = resolveGender(user.gender, loadStoredGender(getCurrentUserId() ?? user.id));
   const moodOptions = useMemo(() => moodOptionsFor(gender), [gender]);
+  const chatPhase: ChatPhase = detectChatPhase(
+    location.pathname,
+    progress,
+    session.readyToday,
+  );
 
   useEffect(() => {
     saveMiraSession(session);
@@ -276,27 +292,63 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
     patch({ step: 'minimized' });
   }
 
-  function reopen() {
-    if (session.readyToday) {
-      patch({
-        step: 'ready',
-        emotion: 'happy',
-        message: `Снова здесь, ${user.displayName}! ${readyWordCap(gender)} продолжить урок?`,
-      });
-      return;
-    }
-    if (session.mood) {
-      patch({
-        step: 'ready',
-        emotion: session.emotion,
-        message: `${user.displayName}, ${readyWord(gender)} приступить к уроку?`,
-      });
-      return;
-    }
-    askMood();
+  function openChat(phase = chatPhase) {
+    const greet = miraChatGreeting(user.displayName, phase, gender);
+    setChatLog([
+      {
+        id: `m-${Date.now()}`,
+        role: 'mira',
+        text: greet.text,
+      },
+    ]);
+    setChatInput('');
+    patch({
+      step: 'chat',
+      emotion: greet.emotion,
+      message: greet.text,
+    });
   }
 
+  function reopen() {
+    // Simple AI support dialogue before / after (or during) a lesson
+    openChat(detectChatPhase(location.pathname, progress, session.readyToday));
+  }
+
+  function sendChat(raw: string) {
+    const text = raw.trim();
+    if (!text || chatThinking) return;
+    const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: 'user', text };
+    setChatLog((log) => [...log, userMsg]);
+    setChatInput('');
+    setChatThinking(true);
+    window.setTimeout(() => {
+      const reply = miraAiReply(text, {
+        name: user.displayName,
+        phase: detectChatPhase(location.pathname, progress, session.readyToday),
+        gender,
+        completedCount: progress.completed.length,
+      });
+      setChatLog((log) => [
+        ...log,
+        { id: `m-${Date.now()}`, role: 'mira', text: reply.text },
+      ]);
+      patch({ emotion: reply.emotion, message: reply.text });
+      setChatThinking(false);
+    }, 380 + Math.min(600, text.length * 12));
+  }
+
+  useEffect(() => {
+    if (session.step !== 'chat') return;
+    chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [chatLog, chatThinking, session.step]);
+
   const showFab = !acquaintance && (session.step === 'minimized' || hideExpanded);
+  const quickChips = CHAT_QUICK[chatPhase].map((chip) => {
+    if (chip.includes('Готов')) {
+      return gender === 'male' ? 'Готов учиться' : 'Готова учиться';
+    }
+    return chip;
+  });
 
   if (showFab) {
     return (
@@ -324,19 +376,115 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
           <img key={portrait} src={portrait} alt={teacherName} className="mira-hero-img" />
         </div>
 
-        <div className="mira-panel">
+        <div className={`mira-panel${session.step === 'chat' ? ' mira-panel-chat' : ''}`}>
           <div className="mira-panel-top">
             <div>
               <p className="mira-sheet-name">{teacherName}</p>
-              <p className="mira-sheet-role">твоя учительница</p>
+              <p className="mira-sheet-role">
+                {session.step === 'chat' ? 'ИИ-поддержка · диалог' : 'твоя учительница'}
+              </p>
             </div>
-            {(session.step === 'closing' || session.readyToday) && !acquaintance && (
+            {(session.step === 'closing' ||
+              session.step === 'chat' ||
+              session.readyToday) &&
+              !acquaintance && (
               <button type="button" className="mira-close" onClick={minimize} aria-label="Свернуть">
                 ×
               </button>
             )}
           </div>
 
+          {session.step === 'chat' ? (
+            <div className="mira-chat" aria-live="polite">
+              <div className="mira-chat-log">
+                {chatLog.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className={`mira-chat-msg mira-chat-${msg.role}`}
+                  >
+                    {msg.text}
+                  </div>
+                ))}
+                {chatThinking ? (
+                  <div className="mira-chat-msg mira-chat-mira mira-chat-thinking">Мира печатает…</div>
+                ) : null}
+                <div ref={chatEndRef} />
+              </div>
+              <div className="mira-chat-chips">
+                {quickChips.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    className="mira-chip"
+                    disabled={chatThinking}
+                    onClick={() => sendChat(chip)}
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+              <form
+                className="mira-chat-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  sendChat(chatInput);
+                }}
+              >
+                <input
+                  className="mira-chat-input"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder="Напиши Мире…"
+                  maxLength={280}
+                  disabled={chatThinking}
+                />
+                <button
+                  type="submit"
+                  className="btn btn-primary mira-chat-send"
+                  disabled={chatThinking || !chatInput.trim()}
+                >
+                  →
+                </button>
+              </form>
+              <div className="mira-chat-footer">
+                {!onLesson && !onExam ? (
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => {
+                      patch({
+                        step: 'minimized',
+                        readyToday: true,
+                        emotion: 'happy',
+                        message: `Погнали, ${user.displayName}! Я рядом.`,
+                      });
+                      navigate(nextLessonPath(progress));
+                    }}
+                  >
+                    К уроку
+                  </button>
+                ) : (
+                  <button type="button" className="btn btn-ghost" onClick={minimize}>
+                    Вернуться к уроку
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => {
+                    patch({
+                      step: 'ready',
+                      emotion: 'happy',
+                      message: `${user.displayName}, ${readyWord(gender)} приступить к уроку?`,
+                    });
+                  }}
+                >
+                  К выбору времени
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
           <div className="mira-bubble mira-bubble-popup">
             <p key={session.message}>{session.message}</p>
           </div>
@@ -437,6 +585,14 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
                 <button
                   type="button"
                   className="btn btn-ghost mira-choice"
+                  onClick={() => openChat()}
+                  disabled={busy}
+                >
+                  Поговорить с Мирой
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost mira-choice"
                   onClick={askPostponeToday}
                   disabled={busy}
                 >
@@ -502,11 +658,18 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
             )}
 
             {session.step === 'closing' && (
-              <button type="button" className="btn btn-primary" onClick={minimize}>
-                Хорошо
-              </button>
+              <>
+                <button type="button" className="btn btn-primary" onClick={minimize}>
+                  Хорошо
+                </button>
+                <button type="button" className="btn btn-ghost mira-choice" onClick={() => openChat()}>
+                  Ещё поговорить
+                </button>
+              </>
             )}
           </div>
+            </>
+          )}
         </div>
       </div>
     </div>
