@@ -923,13 +923,18 @@ button {
 
 .theory {
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 
 .theory p,
 .callout,
 .theory li {
   line-height: 1.55;
+}
+
+.theory-foot {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
 }
 
 .theory ul {

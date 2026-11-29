@@ -58,7 +58,48 @@ export function writeCode(
   return { id, kind: 'code', prompt, mustInclude, starterCode, hint, answer };
 }
 
-/** Turns a topic into several micro-lessons: theory + practice drills */
+export type TopicPractice = Omit<Practice, 'id'>;
+
+export type DrillSpec = {
+  title: string;
+  intro: string[];
+  points?: string[];
+  tip?: string;
+  sample?: string;
+  sampleLabel?: string;
+  practices: TopicPractice[];
+};
+
+function buildTheory(opts: {
+  intro: string[];
+  points?: string[];
+  tip?: string;
+  sample?: string;
+  sampleLabel?: string;
+  practiceHints?: string[];
+}): TheoryBlock[] {
+  const theory: TheoryBlock[] = opts.intro.map(p);
+  if (opts.points?.length) theory.push(list(...opts.points));
+  if (opts.practiceHints?.length) {
+    theory.push(p('После теории сделай практику ниже — задания ровно по этой теме:'));
+    theory.push(list(...opts.practiceHints));
+  }
+  if (opts.tip) theory.push(tip(opts.tip));
+  if (opts.sample) theory.push(code(opts.sample, opts.sampleLabel));
+  return theory;
+}
+
+function withIds(baseId: string, practices: TopicPractice[], prefix: string): Practice[] {
+  return practices.map((pr, i) => ({
+    ...pr,
+    id: `${baseId}-${prefix}${i + 1}`,
+  }));
+}
+
+/**
+ * One topic → main lesson + independent drills.
+ * Each drill must have its own theory and practices (no reuse of parent tasks).
+ */
 export function expandTopic(opts: {
   blockId: string;
   slug: string;
@@ -69,46 +110,39 @@ export function expandTopic(opts: {
   tip?: string;
   sample?: string;
   sampleLabel?: string;
-  practices: Omit<Practice, 'id'>[];
-  drillTitles?: string[];
+  practices: TopicPractice[];
+  drills: DrillSpec[];
 }): Lesson[] {
   const baseId = `${opts.blockId}-${opts.slug}`;
-  const theory: TheoryBlock[] = opts.intro.map(p);
-  if (opts.points?.length) theory.push(list(...opts.points));
-  if (opts.tip) theory.push(tip(opts.tip));
-  if (opts.sample) theory.push(code(opts.sample, opts.sampleLabel));
+  const mainPracticeHints = opts.practices.map((pr) => pr.prompt);
+  const theory = buildTheory({
+    intro: opts.intro,
+    points: opts.points,
+    tip: opts.tip,
+    sample: opts.sample,
+    sampleLabel: opts.sampleLabel,
+    practiceHints: mainPracticeHints,
+  });
 
-  const mainPractices: Practice[] = opts.practices.map((pr, i) => ({
-    ...pr,
-    id: `${baseId}-p${i + 1}`,
-  }));
-
+  const mainPractices = withIds(baseId, opts.practices, 'p');
   const lessons: Lesson[] = [
-    lesson(baseId, opts.title, opts.minutes ?? 8, theory, mainPractices.slice(0, 2)),
+    lesson(baseId, opts.title, opts.minutes ?? 12, theory, mainPractices),
   ];
 
-  // Extra drill lessons from remaining practices / generated repeats
-  const drills = opts.drillTitles ?? [];
-  drills.forEach((title, i) => {
-    const pr = mainPractices[Math.min(i + 1, mainPractices.length - 1)];
-    const drillPractice: Practice = {
-      ...pr,
-      id: `${baseId}-d${i + 1}-${uid('x')}`,
-      prompt: `${pr.prompt} (закрепление)`,
-    };
-    lessons.push(
-      lesson(
-        `${baseId}-drill-${i + 1}`,
-        title,
-        6,
-        [
-          p(`Закрепляем тему «${opts.title}». Мира просит сделать практику ещё раз — так знание остаётся.`),
-          tip('Пиши сама, даже если кажется, что уже поняла. Мышцы пальцев тоже учатся.'),
-          ...(opts.sample ? [code(opts.sample)] : []),
-        ],
-        [drillPractice, ...(mainPractices[0] ? [{ ...mainPractices[0], id: `${baseId}-d${i + 1}-b` }] : [])],
-      ),
-    );
+  opts.drills.forEach((drill, i) => {
+    const drillId = `${baseId}-drill-${i + 1}`;
+    const drillTheory = buildTheory({
+      intro: drill.intro,
+      points: drill.points,
+      tip: drill.tip,
+      sample: drill.sample,
+      sampleLabel: drill.sampleLabel,
+      practiceHints: drill.practices.map((pr) => pr.prompt),
+    });
+    const drillPractices = withIds(drillId, drill.practices, 'p');
+    // Touch uid so ids stay unique if callers rely on factory sequence elsewhere.
+    uid('d');
+    lessons.push(lesson(drillId, drill.title, 8, drillTheory, drillPractices));
   });
 
   return lessons;

@@ -42,6 +42,12 @@ export function TheoryView({
           </div>
         );
       })}
+      <p className="theory-foot muted">
+        {addressAs(
+          'Практика в соседней вкладке — только по этой теме, не копия прошлого урока.',
+          g,
+        )}
+      </p>
     </div>
   );
 }
