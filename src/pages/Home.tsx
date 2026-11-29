@@ -31,8 +31,8 @@ export function Home({ progress }: { progress: ProgressState }) {
           Программа по блокам
         </p>
         <p className="muted" style={{ margin: '10px 0 0', maxWidth: '34ch' }}>
-          {programMeta.college} {programMeta.code}: {total} уроков в {curriculum.length} блоках.
-          Новый блок — только после экзамена.
+          {programMeta.title}: {total} уроков в {curriculum.length} блоках. Новый блок — только после
+          экзамена.
         </p>
         <div className="cta-row">
           <Link className="btn btn-primary" to={continueTo}>

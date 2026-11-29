@@ -14,8 +14,8 @@ export function Path({ progress }: { progress: ProgressState }) {
         <div className="brand-mark">Кодшаг</div>
         <h1>Программа по блокам</h1>
         <p className="muted" style={{ margin: 0 }}>
-          {programMeta.college} {programMeta.code}. Следующий блок открывается только после
-          экзамена предыдущего.
+          {programMeta.title}. {curriculum.length} дисциплин-блоков: следующий открывается только
+          после экзамена.
         </p>
       </header>
 

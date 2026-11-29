@@ -1,17 +1,17 @@
-import { programBlocks } from './programBlocks';
+import { pakBlocks } from './pakProgram';
 import type { Block, Lesson } from './types';
 
 export type { Block, Lesson, Module, Practice, PracticeKind, TheoryBlock } from './types';
 
 export const programMeta = {
-  college: 'МВЭК',
-  code: '09.02.07',
-  title: 'Информационные системы и программирование',
-  qualification: 'Разработчик веб и мультимедийных приложений',
+  college: 'ПАК',
+  code: 'Программно-аппаратные комплексы',
+  title: 'Программно-аппаратные комплексы',
+  qualification: 'Разработка ПО, серверы, кибербезопасность, управление проектами',
 };
 
-/** Blocks are sequential: next opens only after exam of previous is passed */
-export const curriculum: Block[] = programBlocks;
+/** 24 блока = дисциплины программы; следующий открывается после экзамена */
+export const curriculum: Block[] = pakBlocks;
 
 export function allLessons(): { module: Block; lesson: Lesson }[] {
   return curriculum.flatMap((module) =>
