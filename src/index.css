@@ -76,6 +76,8 @@ button {
 
 .app-shell {
   width: min(var(--shell-max), 100%);
+  max-width: 100%;
+  min-width: 0;
   margin: 0 auto;
   min-height: 100dvh;
   padding:
@@ -83,6 +85,12 @@ button {
     max(var(--page-pad-x), env(safe-area-inset-right))
     calc(var(--nav-h) + 22px + env(safe-area-inset-bottom))
     max(var(--page-pad-x), env(safe-area-inset-left));
+  overflow-x: hidden;
+}
+
+.app-shell > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .brand-mark {
@@ -859,6 +867,9 @@ button {
 .page-head h1 {
   font-size: clamp(2rem, 9vw, 2.5rem);
   font-style: italic;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
 }
 
 .module-bento {
@@ -924,12 +935,18 @@ button {
 
 .theory {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   width: 100%;
   max-width: 100%;
   min-width: 0;
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+.theory > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .theory p,
@@ -941,20 +958,16 @@ button {
   max-width: 100%;
 }
 
-/* Keep lesson text clear of floating Mira */
-body[data-mira-fab] .theory,
-body[data-mira-fab] .practice,
-body[data-mira-fab] .page-head,
-body[data-mira-fab] .lesson-nav {
-  padding-right: 0.25rem;
+/* Compact Mira leaves room; do not shrink the whole shell heavily */
+body[data-mira-fab='compact'] .theory,
+body[data-mira-fab='compact'] .practice {
+  padding-right: 4.5rem;
 }
 
-body[data-mira-fab='full'] .app-shell {
-  padding-right: max(var(--page-pad-x), env(safe-area-inset-right), 6.5rem);
-}
-
-body[data-mira-fab='compact'] .app-shell {
-  padding-right: max(var(--page-pad-x), env(safe-area-inset-right), 4.75rem);
+body[data-mira-fab='full'] .theory,
+body[data-mira-fab='full'] .practice,
+body[data-mira-fab='full'] .page-head {
+  padding-right: min(7rem, 38vw);
 }
 
 .theory-foot {
@@ -995,6 +1008,10 @@ body[data-mira-fab='compact'] .app-shell {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   max-width: 100%;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  white-space: pre;
   font-size: clamp(0.72rem, 2.8vw, 0.88rem);
   line-height: 1.45;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
