@@ -16,6 +16,7 @@ import {
 import type { UserGender } from '../lib/gender';
 import { saveMiraSession, sessionAfterAuth } from '../lib/miraSession';
 import { migrateLegacyDataToUser } from '../lib/userData';
+import { rememberAuthEmail } from '../lib/authMemory';
 
 export function useAuth() {
   const [ready, setReady] = useState(false);
@@ -27,16 +28,26 @@ export function useAuth() {
 
   useEffect(() => {
     let unsub = () => {};
+    let cancelled = false;
     void (async () => {
       const ok = await ensureFirebase();
+      if (cancelled) return;
       setConfigured(ok);
-      setReady(true);
-      if (!ok) return;
+      if (!ok) {
+        setReady(true);
+        return;
+      }
+      // Wait for the first auth event so a restored session isn't mistaken for «logged out».
       unsub = subscribeAuth((next) => {
+        if (cancelled) return;
         setUser(next);
+        setReady(true);
       });
     })();
-    return () => unsub();
+    return () => {
+      cancelled = true;
+      unsub();
+    };
   }, []);
 
   function startMiraDialogue(nextUser: AuthUser) {
@@ -54,6 +65,7 @@ export function useAuth() {
         return false;
       }
       migrateLegacyDataToUser(result.user.id);
+      rememberAuthEmail(email);
       setUser(result.user);
       setInfo('Письмо с подтверждением отправлено на почту');
       return true;
@@ -72,6 +84,7 @@ export function useAuth() {
         setError(result.error);
         return false;
       }
+      rememberAuthEmail(email);
       setUser(result.user);
       if (result.user.emailVerified) {
         startMiraDialogue(result.user);

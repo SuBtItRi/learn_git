@@ -1,5 +1,10 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
-import { getAuth, type Auth } from 'firebase/auth';
+import {
+  browserLocalPersistence,
+  getAuth,
+  setPersistence,
+  type Auth,
+} from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 
 export type FirebaseWebConfig = {
@@ -67,6 +72,8 @@ export function initFirebase(): Promise<boolean> {
     if (!config) return false;
     app = initializeApp(config);
     auth = getAuth(app);
+    // Keep session across tabs/reloads (default, but set explicitly for Safari/PWA).
+    await setPersistence(auth, browserLocalPersistence).catch(() => undefined);
     db = getFirestore(app);
     return true;
   })();

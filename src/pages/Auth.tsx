@@ -1,4 +1,9 @@
 import { type FormEvent, useState } from 'react';
+import {
+  hadAccountBefore,
+  rememberAuthEmail,
+  rememberedEmail,
+} from '../lib/authMemory';
 
 type Mode = 'login' | 'register';
 
@@ -21,18 +26,18 @@ export function Auth({
   onLogin,
   onRegister,
 }: Props) {
-  const [mode, setMode] = useState<Mode>('register');
-  const [email, setEmail] = useState('');
+  const [mode, setMode] = useState<Mode>(() => (hadAccountBefore() ? 'login' : 'register'));
+  const [email, setEmail] = useState(() => rememberedEmail());
   const [displayName, setDisplayName] = useState('');
   const [password, setPassword] = useState('');
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (mode === 'login') {
-      await onLogin(email, password);
-    } else {
-      await onRegister(email, password, displayName || undefined);
-    }
+    const ok =
+      mode === 'login'
+        ? await onLogin(email, password)
+        : await onRegister(email, password, displayName || undefined);
+    if (ok) rememberAuthEmail(email);
   }
 
   function switchMode(next: Mode) {
