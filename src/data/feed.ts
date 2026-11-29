@@ -24,6 +24,17 @@ export const feedPosts: FeedPost[] = [
     tag: 'Мира',
   },
   {
+    id: 'd0',
+    kind: 'dorama',
+    author: 'kodshag',
+    mood: 'cheer',
+    title: 'Зажигалка и платье принцессы',
+    year: 2022,
+    text: 'Китайская дорама про гения программирования и отличницу с CS-факультета. Чемпионат по коду, стартап и большая любовь — must-watch для нашей ленты.',
+    tag: 'Дорама · Code',
+    trailerId: 'kVwgJbu3fmE',
+  },
+  {
     id: 'd1',
     kind: 'dorama',
     author: 'kodshag',
