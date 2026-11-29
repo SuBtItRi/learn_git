@@ -1,7 +1,5 @@
 import { Link } from 'react-router-dom';
-import { TeacherMira } from '../components/TeacherMira';
 import { curriculum, programMeta, totalLessonCount } from '../data/curriculum';
-import { tipForProgress } from '../data/teacherTips';
 import {
   isBlockUnlocked,
   type ProgressState,
@@ -10,7 +8,6 @@ import {
 export function Home({ progress }: { progress: ProgressState }) {
   const total = totalLessonCount();
   const done = progress.completed.length;
-  const tip = tipForProgress(done, total);
 
   const openBlock =
     curriculum.find(
@@ -43,8 +40,6 @@ export function Home({ progress }: { progress: ProgressState }) {
           </Link>
         </div>
       </div>
-
-      <TeacherMira tip={tip} />
 
       <div className="tile-grid-2">
         <div className="tile">

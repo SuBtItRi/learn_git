@@ -145,7 +145,7 @@ export async function showReminder(options?: {
   tag?: string;
 }): Promise<'ok' | 'no-permission' | 'unsupported' | 'error'> {
   const title = options?.title ?? 'Кодшаг';
-  const body = options?.body ?? 'Пора 20–30 минут frontend. Открой следующий урок.';
+  const body = options?.body ?? 'Мира зовёт на урок. Открой Кодшаг — я жду.';
   const tag = options?.tag ?? 'kodshag-study';
   const icon = absoluteAsset('favicon.svg');
 

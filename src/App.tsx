@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { BottomNav } from './components/BottomNav';
+import { MiraPopup } from './components/MiraPopup';
 import { useProgress } from './hooks/useProgress';
 import {
   loadReminderSettings,
@@ -55,6 +56,7 @@ export default function App() {
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <MiraPopup progress={progress} />
       <BottomNav />
     </div>
   );
