@@ -5,6 +5,9 @@ export type AuthUser = {
   salt: string;
   hash: string;
   createdAt: string;
+  /** Finished first Mira acquaintance dialogue */
+  metMira?: boolean;
+  miraGoal?: string;
 };
 
 export type AuthState = {
@@ -123,6 +126,7 @@ export async function registerAccount(
     salt,
     hash,
     createdAt: new Date().toISOString(),
+    metMira: false,
   };
 
   auth.users.push(user);
@@ -157,6 +161,27 @@ export function updateDisplayName(displayName: string): AuthUser | null {
   const user = auth.users.find((u) => u.id === auth.sessionUserId);
   if (!user) return null;
   user.displayName = displayName.trim().slice(0, 40) || user.login;
+  saveAuth(auth);
+  return user;
+}
+
+export function markMetMira(goal?: string): AuthUser | null {
+  const auth = loadAuth();
+  if (!auth.sessionUserId) return null;
+  const user = auth.users.find((u) => u.id === auth.sessionUserId);
+  if (!user) return null;
+  user.metMira = true;
+  if (goal) user.miraGoal = goal;
+  saveAuth(auth);
+  return user;
+}
+
+export function patchSessionUser(partial: Partial<AuthUser>): AuthUser | null {
+  const auth = loadAuth();
+  if (!auth.sessionUserId) return null;
+  const user = auth.users.find((u) => u.id === auth.sessionUserId);
+  if (!user) return null;
+  Object.assign(user, partial);
   saveAuth(auth);
   return user;
 }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { curriculum } from '../data/curriculum';
 import { teacherName } from '../data/teacherTips';
+import type { AuthUser } from '../lib/auth';
 import {
   formatTime,
   loadReminderSettings,
@@ -11,11 +12,14 @@ import {
 } from '../lib/notifications';
 import {
   defaultPostponeTime,
+  GOAL_OPTIONS,
+  isAcquaintanceStep,
   loadMiraSession,
   meetLineForTime,
   miraPortrait,
   MOOD_OPTIONS,
   saveMiraSession,
+  type MiraGoalId,
   type MiraSession,
   type UserMood,
 } from '../lib/miraSession';
@@ -23,7 +27,9 @@ import { isBlockUnlocked, type ProgressState } from '../lib/progress';
 
 type Props = {
   progress: ProgressState;
-  userName?: string;
+  user: AuthUser;
+  onRename: (name: string) => AuthUser | null | void;
+  onMetMira: (goal?: string) => AuthUser | null | void;
 };
 
 function nextLessonPath(progress: ProgressState): string {
@@ -57,22 +63,14 @@ async function armReminder(hour: number, minute: number, tomorrow: boolean) {
   return permission;
 }
 
-export function MiraPopup({ progress, userName }: Props) {
+export function MiraPopup({ progress, user, onRename, onMetMira }: Props) {
   const navigate = useNavigate();
   const location = useLocation();
-  const [session, setSession] = useState<MiraSession>(() => {
-    const loaded = loadMiraSession();
-    if (loaded.step === 'mood' && userName && !loaded.mood) {
-      return {
-        ...loaded,
-        message: `Привет, ${userName}! Я Мира. Как у тебя настроение сегодня?`,
-      };
-    }
-    return loaded;
-  });
+  const [session, setSession] = useState<MiraSession>(() => loadMiraSession());
   const [busy, setBusy] = useState(false);
   const [hour, setHour] = useState(() => defaultPostponeTime(false).hour);
   const [minute, setMinute] = useState(() => defaultPostponeTime(false).minute);
+  const [nameDraft, setNameDraft] = useState(user.displayName);
 
   useEffect(() => {
     saveMiraSession(session);
@@ -80,7 +78,9 @@ export function MiraPopup({ progress, userName }: Props) {
 
   const onLesson = location.pathname.startsWith('/lesson/');
   const onExam = location.pathname.startsWith('/exam/');
-  const hideExpanded = (onLesson || onExam) && session.step === 'minimized';
+  const acquaintance = isAcquaintanceStep(session.step);
+  const hideExpanded =
+    !acquaintance && (onLesson || onExam) && session.step === 'minimized';
 
   const portrait = useMemo(() => miraPortrait(session.emotion), [session.emotion]);
   const hourOptions = useMemo(() => Array.from({ length: 24 }, (_, i) => i), []);
@@ -88,6 +88,65 @@ export function MiraPopup({ progress, userName }: Props) {
 
   function patch(partial: Partial<MiraSession>) {
     setSession((s) => ({ ...s, ...partial }));
+  }
+
+  function askMood(name = user.displayName) {
+    patch({
+      step: 'mood',
+      emotion: 'care',
+      message: `${name}, как у тебя настроение сегодня?`,
+    });
+  }
+
+  function beginIntroContinue() {
+    patch({
+      step: 'meet-name',
+      emotion: 'happy',
+      message: `Тебя зовут ${user.displayName}? Так мне к тебе обращаться?`,
+    });
+  }
+
+  function confirmName() {
+    patch({
+      step: 'meet-why',
+      emotion: 'happy',
+      message: `Приятно познакомиться, ${user.displayName}! А зачем ты здесь — чтобы я подобрала темп?`,
+    });
+  }
+
+  function openNameEdit() {
+    setNameDraft(user.displayName);
+    patch({
+      step: 'meet-name-edit',
+      emotion: 'care',
+      message: 'Напиши, как тебе удобнее. Я запомню.',
+    });
+  }
+
+  function saveCustomName() {
+    const cleaned = nameDraft.trim().slice(0, 40);
+    if (!cleaned) return;
+    onRename(cleaned);
+    patch({
+      step: 'meet-why',
+      emotion: 'happy',
+      message: `Запомнила, ${cleaned}! А зачем ты здесь — чтобы я подобрала темп?`,
+    });
+  }
+
+  function pickGoal(goal: MiraGoalId) {
+    const opt = GOAL_OPTIONS.find((g) => g.id === goal)!;
+    onMetMira(goal);
+    patch({
+      step: 'mood',
+      emotion: 'happy',
+      goal,
+      message: `${opt.reply} А сейчас скажи: как настроение, ${user.displayName}?`,
+    });
+  }
+
+  function afterWelcomeBack() {
+    askMood(user.displayName);
   }
 
   function pickMood(mood: UserMood) {
@@ -103,7 +162,7 @@ export function MiraPopup({ progress, userName }: Props) {
   function afterMoodContinue() {
     patch({
       step: 'ready',
-      message: 'Готова приступить к уроку?',
+      message: `${user.displayName}, готова приступить к уроку?`,
       emotion: session.mood === 'great' ? 'happy' : session.mood === 'sad' ? 'care' : session.emotion,
     });
   }
@@ -113,7 +172,7 @@ export function MiraPopup({ progress, userName }: Props) {
       step: 'minimized',
       readyToday: true,
       emotion: 'happy',
-      message: 'Супер! Я с тобой на уроке. Если понадоблюсь — позови.',
+      message: `Супер, ${user.displayName}! Я с тобой на уроке. Если понадоблюсь — позови.`,
     });
     navigate(nextLessonPath(progress));
   }
@@ -162,6 +221,7 @@ export function MiraPopup({ progress, userName }: Props) {
   }
 
   function minimize() {
+    if (acquaintance) return;
     patch({ step: 'minimized' });
   }
 
@@ -170,7 +230,7 @@ export function MiraPopup({ progress, userName }: Props) {
       patch({
         step: 'ready',
         emotion: 'happy',
-        message: 'Снова здесь! Готова продолжить урок?',
+        message: `Снова здесь, ${user.displayName}! Готова продолжить урок?`,
       });
       return;
     }
@@ -178,20 +238,14 @@ export function MiraPopup({ progress, userName }: Props) {
       patch({
         step: 'ready',
         emotion: session.emotion,
-        message: 'Готова приступить к уроку?',
+        message: `${user.displayName}, готова приступить к уроку?`,
       });
       return;
     }
-    patch({
-      step: 'mood',
-      emotion: 'neutral',
-      message: userName
-        ? `Привет, ${userName}! Я Мира. Как у тебя настроение сегодня?`
-        : 'Привет! Я Мира. Как у тебя настроение сегодня?',
-    });
+    askMood();
   }
 
-  const showFab = session.step === 'minimized' || hideExpanded;
+  const showFab = !acquaintance && (session.step === 'minimized' || hideExpanded);
 
   if (showFab) {
     return (
@@ -225,7 +279,7 @@ export function MiraPopup({ progress, userName }: Props) {
               <p className="mira-sheet-name">{teacherName}</p>
               <p className="mira-sheet-role">твоя учительница</p>
             </div>
-            {(session.step === 'closing' || session.readyToday) && (
+            {(session.step === 'closing' || session.readyToday) && !acquaintance && (
               <button type="button" className="mira-close" onClick={minimize} aria-label="Свернуть">
                 ×
               </button>
@@ -237,6 +291,63 @@ export function MiraPopup({ progress, userName }: Props) {
           </div>
 
           <div className="mira-actions">
+            {session.step === 'intro' && (
+              <button type="button" className="btn btn-primary" onClick={beginIntroContinue}>
+                Давай познакомимся
+              </button>
+            )}
+
+            {session.step === 'meet-name' && (
+              <>
+                <button type="button" className="btn btn-primary" onClick={confirmName}>
+                  Да, так и зови
+                </button>
+                <button type="button" className="btn btn-ghost mira-choice" onClick={openNameEdit}>
+                  Хочу другое имя
+                </button>
+              </>
+            )}
+
+            {session.step === 'meet-name-edit' && (
+              <div className="mira-name-edit">
+                <label className="field">
+                  <span>Как к тебе обращаться</span>
+                  <input
+                    value={nameDraft}
+                    onChange={(e) => setNameDraft(e.target.value)}
+                    maxLength={40}
+                    autoFocus
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={saveCustomName}
+                  disabled={!nameDraft.trim()}
+                >
+                  Запомни, Мира
+                </button>
+              </div>
+            )}
+
+            {session.step === 'meet-why' &&
+              GOAL_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className="btn btn-ghost mira-choice"
+                  onClick={() => pickGoal(opt.id)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+
+            {session.step === 'welcome-back' && (
+              <button type="button" className="btn btn-primary" onClick={afterWelcomeBack}>
+                Привет, Мира
+              </button>
+            )}
+
             {session.step === 'mood' &&
               MOOD_OPTIONS.map((opt) => (
                 <button

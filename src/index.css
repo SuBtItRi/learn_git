@@ -905,6 +905,13 @@ button {
   text-align: center;
 }
 
+.mira-name-edit {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
 .mira-fab {
   position: fixed;
   right: max(8px, calc(50% - (var(--shell-max) / 2) + 8px));

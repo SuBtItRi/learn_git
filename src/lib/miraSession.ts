@@ -1,8 +1,13 @@
-import { userStorageKey } from './auth';
+import { userStorageKey, type AuthUser } from './auth';
 
 export type MiraEmotion = 'neutral' | 'happy' | 'sad' | 'care';
 
 export type MiraStep =
+  | 'intro'
+  | 'meet-name'
+  | 'meet-name-edit'
+  | 'meet-why'
+  | 'welcome-back'
   | 'mood'
   | 'mood-reply'
   | 'ready'
@@ -15,6 +20,8 @@ export type UserMood = 'great' | 'ok' | 'tired' | 'sad';
 
 export type PostponeKind = 'today' | 'tomorrow' | null;
 
+export type MiraGoalId = 'zero' | 'refresh' | 'college' | 'curious';
+
 export type MiraSession = {
   step: MiraStep;
   mood: UserMood | null;
@@ -23,6 +30,7 @@ export type MiraSession = {
   postponeKind: PostponeKind;
   readyToday: boolean;
   dayKey: string;
+  goal?: MiraGoalId | null;
 };
 
 export const MOOD_OPTIONS: { id: UserMood; label: string; emotion: MiraEmotion; reply: string }[] =
@@ -53,6 +61,33 @@ export const MOOD_OPTIONS: { id: UserMood; label: string; emotion: MiraEmotion; 
     },
   ];
 
+export const GOAL_OPTIONS: {
+  id: MiraGoalId;
+  label: string;
+  reply: string;
+}[] = [
+  {
+    id: 'zero',
+    label: 'Учиться с нуля',
+    reply: 'Круто начинать с чистого листа. Я проведу тебя шаг за шагом — без спешки.',
+  },
+  {
+    id: 'refresh',
+    label: 'Подтянуть базу',
+    reply: 'Отлично. Закрепим фундамент, и дальше будет гораздо легче.',
+  },
+  {
+    id: 'college',
+    label: 'Для учёбы / колледжа',
+    reply: 'Тогда идём по программе блоков — как в учёбе, только с практикой рядом со мной.',
+  },
+  {
+    id: 'curious',
+    label: 'Просто попробовать',
+    reply: 'Можно и так! Давай мягко познакомимся с первым уроком — без давления.',
+  },
+];
+
 function todayKey(d = new Date()) {
   return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 }
@@ -66,7 +101,40 @@ export function defaultMiraSession(): MiraSession {
     postponeKind: null,
     readyToday: false,
     dayKey: todayKey(),
+    goal: null,
   };
+}
+
+export function introSession(userName: string): MiraSession {
+  return {
+    step: 'intro',
+    mood: null,
+    emotion: 'happy',
+    message: `Привет! Я Мира — твоя учительница в Кодшаге. Очень рада тебя видеть${userName ? `, ${userName}` : ''}. Давай немного познакомимся?`,
+    postponeKind: null,
+    readyToday: false,
+    dayKey: todayKey(),
+    goal: null,
+  };
+}
+
+export function welcomeBackSession(userName: string): MiraSession {
+  return {
+    step: 'welcome-back',
+    mood: null,
+    emotion: 'happy',
+    message: `С возвращением${userName ? `, ${userName}` : ''}! Я Мира — снова с тобой. Как настроение сегодня?`,
+    postponeKind: null,
+    readyToday: false,
+    dayKey: todayKey(),
+    goal: null,
+  };
+}
+
+/** Build the right first Mira dialogue right after login/register. */
+export function sessionAfterAuth(user: AuthUser): MiraSession {
+  if (!user.metMira) return introSession(user.displayName);
+  return welcomeBackSession(user.displayName);
 }
 
 function miraStorageKey() {
@@ -93,6 +161,20 @@ export function loadMiraSession(): MiraSession {
 
 export function saveMiraSession(session: MiraSession) {
   localStorage.setItem(miraStorageKey(), JSON.stringify(session));
+}
+
+export function seedMiraSession(session: MiraSession) {
+  saveMiraSession(session);
+}
+
+export function isAcquaintanceStep(step: MiraStep): boolean {
+  return (
+    step === 'intro' ||
+    step === 'meet-name' ||
+    step === 'meet-name-edit' ||
+    step === 'meet-why' ||
+    step === 'welcome-back'
+  );
 }
 
 export function miraPortrait(emotion: MiraEmotion): string {

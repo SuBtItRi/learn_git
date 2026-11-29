@@ -93,7 +93,13 @@ export default function App() {
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      <MiraPopup key={auth.user.id} progress={progress} userName={auth.user.displayName} />
+      <MiraPopup
+        key={auth.user.id}
+        progress={progress}
+        user={auth.user}
+        onRename={auth.rename}
+        onMetMira={auth.finishAcquaintance}
+      />
       <BottomNav />
     </div>
   );

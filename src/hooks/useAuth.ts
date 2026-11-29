@@ -3,10 +3,12 @@ import {
   getSessionUser,
   loginAccount,
   logoutAccount,
+  markMetMira,
   registerAccount,
   updateDisplayName,
   type AuthUser,
 } from '../lib/auth';
+import { saveMiraSession, sessionAfterAuth } from '../lib/miraSession';
 import { migrateLegacyDataToUser } from '../lib/userData';
 
 export function useAuth() {
@@ -18,6 +20,10 @@ export function useAuth() {
     setUser(getSessionUser());
   }, []);
 
+  function startMiraDialogue(nextUser: AuthUser) {
+    saveMiraSession(sessionAfterAuth(nextUser));
+  }
+
   async function register(login: string, password: string, displayName?: string) {
     setBusy(true);
     setError('');
@@ -28,6 +34,7 @@ export function useAuth() {
         return false;
       }
       migrateLegacyDataToUser(result.user.id);
+      startMiraDialogue(result.user);
       setUser(result.user);
       return true;
     } finally {
@@ -44,6 +51,7 @@ export function useAuth() {
         setError(result.error);
         return false;
       }
+      startMiraDialogue(result.user);
       setUser(result.user);
       return true;
     } finally {
@@ -60,7 +68,25 @@ export function useAuth() {
   function rename(displayName: string) {
     const next = updateDisplayName(displayName);
     if (next) setUser({ ...next });
+    return next;
   }
 
-  return { user, error, busy, register, login, logout, rename, refresh, setError };
+  function finishAcquaintance(goal?: string) {
+    const next = markMetMira(goal);
+    if (next) setUser({ ...next });
+    return next;
+  }
+
+  return {
+    user,
+    error,
+    busy,
+    register,
+    login,
+    logout,
+    rename,
+    finishAcquaintance,
+    refresh,
+    setError,
+  };
 }
