@@ -386,29 +386,21 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
 
   return (
     <div
-      className={`mira-overlay${session.step === 'chat' ? ' mira-overlay-chat' : ''}`}
+      className="mira-overlay mira-overlay-compact"
       role="dialog"
       aria-modal="true"
       aria-label={`Диалог с ${teacherName}`}
     >
-      <div className={`mira-stage fade-up${session.step === 'chat' ? ' mira-stage-chat' : ''}`}>
-        {session.step !== 'chat' ? (
-          <div className="mira-hero" data-emotion={session.emotion}>
-            <img key={portrait} src={portrait} alt={teacherName} className="mira-hero-img" />
-          </div>
-        ) : null}
-
-        <div className={`mira-panel${session.step === 'chat' ? ' mira-panel-chat' : ''}`}>
+      <div className={`mira-stage fade-up mira-stage-compact${session.step === 'chat' ? ' mira-stage-chat' : ''}`}>
+        <div className={`mira-panel mira-panel-compact${session.step === 'chat' ? ' mira-panel-chat' : ''}`}>
           <div className="mira-panel-top">
             <div className="mira-panel-identity">
-              {session.step === 'chat' ? (
-                <img
-                  key={portrait}
-                  src={portrait}
-                  alt=""
-                  className="mira-chat-avatar"
-                />
-              ) : null}
+              <img
+                key={portrait}
+                src={portrait}
+                alt=""
+                className="mira-chat-avatar"
+              />
               <div>
                 <p className="mira-sheet-name">{teacherName}</p>
                 <p className="mira-sheet-role">
