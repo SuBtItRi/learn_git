@@ -363,6 +363,30 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
     };
   }, [showFab, compactFab]);
 
+  // Lock page scroll while Mira dialogue is open (stops iOS sideways pan)
+  useEffect(() => {
+    if (showFab) {
+      document.documentElement.classList.remove('mira-open');
+      return;
+    }
+    document.documentElement.classList.add('mira-open');
+    return () => {
+      document.documentElement.classList.remove('mira-open');
+    };
+  }, [showFab]);
+
+  function lockKeyboardScroll() {
+    const reset = () => {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollLeft = 0;
+      document.body.scrollLeft = 0;
+    };
+    reset();
+    requestAnimationFrame(reset);
+    window.setTimeout(reset, 50);
+    window.setTimeout(reset, 300);
+  }
+
   if (showFab) {
     return (
       <button
@@ -458,16 +482,13 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
                   className="mira-chat-input"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  onFocus={() => {
-                    // Undo iOS horizontal pan when focusing the field
-                    window.scrollTo(0, 0);
-                    document.documentElement.scrollLeft = 0;
-                    document.body.scrollLeft = 0;
-                  }}
+                  onFocus={lockKeyboardScroll}
                   placeholder="Напиши Мире…"
                   maxLength={280}
                   enterKeyHint="send"
                   autoComplete="off"
+                  autoCorrect="off"
+                  spellCheck={false}
                   disabled={chatThinking}
                 />
                 <button
@@ -546,8 +567,10 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
                   <input
                     value={nameDraft}
                     onChange={(e) => setNameDraft(e.target.value)}
+                    onFocus={lockKeyboardScroll}
                     maxLength={40}
                     autoFocus
+                    autoComplete="off"
                   />
                 </label>
                 <button

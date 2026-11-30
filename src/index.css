@@ -97,11 +97,25 @@ body,
   overscroll-behavior-x: none;
 }
 
-/* iOS keyboard/zoom can shift visualViewport — keep chrome pinned */
+/* iOS keyboard: size chrome to visual viewport (vertical only) */
 html {
-  --vv-left: 0px;
   --vv-top: 0px;
   --vv-height: 100dvh;
+  --vv-width: 100%;
+}
+
+/* While Mira chat / dialogue is open — no document scroll / sideways pan */
+html.mira-open,
+html.mira-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+
+html.mira-open body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
 }
 
 body {
@@ -392,12 +406,12 @@ button {
 
 .bottom-nav {
   position: fixed;
-  left: var(--vv-left, 0px);
-  right: auto;
+  left: 0;
+  right: 0;
   bottom: 0;
   transform: none;
-  width: 100%;
-  max-width: 100vw;
+  width: auto;
+  max-width: none;
   height: calc(var(--nav-h) + env(safe-area-inset-bottom));
   padding:
     8px max(12px, env(safe-area-inset-right))
@@ -1383,9 +1397,10 @@ button {
 .mira-overlay {
   position: fixed;
   top: var(--vv-top, 0px);
-  left: var(--vv-left, 0px);
-  width: 100%;
-  max-width: 100vw;
+  left: 0;
+  right: 0;
+  width: var(--vv-width, 100%);
+  max-width: 100%;
   height: var(--vv-height, 100dvh);
   z-index: 80;
   display: grid;
@@ -1662,8 +1677,9 @@ button {
   background: var(--input-bg);
   color: var(--ink);
   font-family: inherit;
-  font-size: 16px; /* stop iOS focus-zoom which shifts the page sideways */
+  font-size: 16px !important; /* iOS zooms & pans if < 16px */
   line-height: 1.35;
+  touch-action: manipulation;
 }
 
 .mira-chat-send {
@@ -1772,8 +1788,6 @@ button {
   z-index: 70;
   width: var(--mira-fab-size);
   height: var(--mira-fab-size);
-  /* Keep FAB in layout viewport even if visualViewport pans */
-  margin-right: calc(-1 * var(--vv-left, 0px));
   padding: 0;
   border: none;
   border-radius: 50%;
@@ -1996,15 +2010,16 @@ button {
     --nav-h: 60px;
   }
 
-  .mira-overlay {
+  .mira-overlay:not(.mira-overlay-compact) {
     align-items: stretch;
   }
 
-  .mira-stage {
+  /* Don't rewrite compact/chat grid when keyboard shrinks the viewport */
+  .mira-stage:not(.mira-stage-compact):not(.mira-stage-chat) {
     grid-template-rows: minmax(80px, 0.7fr) auto;
   }
 
-  .mira-panel {
+  .mira-panel:not(.mira-panel-compact):not(.mira-panel-chat) {
     max-height: none;
   }
 }
