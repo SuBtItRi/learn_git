@@ -1509,8 +1509,19 @@ button {
   width: 100%;
 }
 
-.mira-overlay-chat {
+.mira-overlay-chat,
+.mira-overlay-compact {
   align-items: end;
+}
+
+.mira-stage-compact {
+  grid-template-rows: auto;
+  max-height: calc(100dvh - var(--nav-h) - env(safe-area-inset-bottom) - 12px);
+}
+
+.mira-panel-compact {
+  max-height: min(72dvh, 520px);
+  margin-bottom: 0;
 }
 
 .mira-stage-chat {
@@ -1527,8 +1538,8 @@ button {
 }
 
 .mira-chat-avatar {
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   object-fit: cover;
   object-position: top center;
@@ -1536,6 +1547,7 @@ button {
   border: 1.5px solid var(--line);
   background: var(--input-bg);
   display: block;
+  box-shadow: 0 4px 12px var(--shadow);
 }
 
 .mira-panel-chat {
