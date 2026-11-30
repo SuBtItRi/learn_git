@@ -93,6 +93,7 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
   const [chatInput, setChatInput] = useState('');
   const [chatThinking, setChatThinking] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const chatLogRef = useRef<HTMLDivElement>(null);
   const gender = resolveGender(user.gender, loadStoredGender(getCurrentUserId() ?? user.id));
   const moodOptions = useMemo(() => moodOptionsFor(gender), [gender]);
   const chatPhase: ChatPhase = detectChatPhase(
@@ -339,7 +340,9 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
 
   useEffect(() => {
     if (session.step !== 'chat') return;
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    // Scroll only inside the chat log — scrollIntoView on iOS pans the whole page sideways
+    const log = chatLogRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
   }, [chatLog, chatThinking, session.step]);
 
   const showFab = !acquaintance && (session.step === 'minimized' || hideExpanded);
@@ -380,6 +383,12 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
       window.scrollTo(0, 0);
       document.documentElement.scrollLeft = 0;
       document.body.scrollLeft = 0;
+      // Undo any residual iOS focus-zoom scale if it slipped through
+      const vv = window.visualViewport;
+      if (vv && Math.abs(vv.scale - 1) > 0.01) {
+        document.documentElement.style.setProperty('--vv-top', `${Math.max(0, vv.offsetTop)}px`);
+        document.documentElement.style.setProperty('--vv-height', `${vv.height}px`);
+      }
     };
     reset();
     requestAnimationFrame(reset);
@@ -444,7 +453,7 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
 
           {session.step === 'chat' ? (
             <div className="mira-chat" aria-live="polite">
-              <div className="mira-chat-log">
+              <div className="mira-chat-log" ref={chatLogRef}>
                 {chatLog.map((msg) => (
                   <div
                     key={msg.id}

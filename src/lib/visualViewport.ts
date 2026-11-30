@@ -1,11 +1,11 @@
-/** Keep fixed UI sized to the visible area when the iOS keyboard opens.
- *  Do NOT shift with offsetLeft — that causes a horizontal gap on iPhone.
+/** Resize Mira overlay vertically for the iOS keyboard.
+ *  Never touch width / offsetLeft — that squeezes the UI to the left.
  */
 export function bindVisualViewport(): () => void {
   const root = document.documentElement;
 
   const resetScrollX = () => {
-    if (window.scrollX !== 0) window.scrollTo(0, window.scrollY);
+    if (window.scrollX) window.scrollTo(0, window.scrollY || 0);
     if (root.scrollLeft) root.scrollLeft = 0;
     if (document.body?.scrollLeft) document.body.scrollLeft = 0;
   };
@@ -15,17 +15,12 @@ export function bindVisualViewport(): () => void {
     if (!vv) {
       root.style.setProperty('--vv-top', '0px');
       root.style.setProperty('--vv-height', '100dvh');
-      root.style.setProperty('--vv-width', '100%');
       return;
     }
 
-    // Vertical only: pin overlay to the visible viewport above the keyboard
-    root.style.setProperty('--vv-top', `${vv.offsetTop}px`);
+    root.style.setProperty('--vv-top', `${Math.max(0, vv.offsetTop)}px`);
     root.style.setProperty('--vv-height', `${vv.height}px`);
-    root.style.setProperty('--vv-width', `${vv.width}px`);
-
-    // If iOS panned sideways (focus-zoom), yank scroll back
-    if (vv.offsetLeft !== 0) resetScrollX();
+    resetScrollX();
   };
 
   sync();

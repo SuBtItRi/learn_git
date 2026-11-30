@@ -97,25 +97,18 @@ body,
   overscroll-behavior-x: none;
 }
 
-/* iOS keyboard: size chrome to visual viewport (vertical only) */
+/* iOS keyboard: height only — never bind width to visualViewport */
 html {
   --vv-top: 0px;
   --vv-height: 100dvh;
-  --vv-width: 100%;
 }
 
-/* While Mira chat / dialogue is open — no document scroll / sideways pan */
+/* While Mira is open — block document scroll without shrinking body width */
 html.mira-open,
 html.mira-open body {
-  overflow: hidden;
+  overflow: hidden !important;
   overscroll-behavior: none;
-  touch-action: pan-y;
-}
-
-html.mira-open body {
-  position: fixed;
-  inset: 0;
-  width: 100%;
+  max-width: 100%;
 }
 
 body {
@@ -1399,8 +1392,8 @@ button {
   top: var(--vv-top, 0px);
   left: 0;
   right: 0;
-  width: var(--vv-width, 100%);
-  max-width: 100%;
+  width: auto;
+  max-width: none;
   height: var(--vv-height, 100dvh);
   z-index: 80;
   display: grid;
@@ -1659,6 +1652,11 @@ button {
   padding: 6px 10px;
   font-size: 0.82rem;
   font-weight: 560;
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .mira-chat-form {
