@@ -2030,20 +2030,24 @@ html.mira-open .mira-panel-compact {
   }
 }
 
-/* Landscape phones: Mira beside dialogue */
-@media (orientation: landscape) and (max-height: 500px) {
+/*
+ * Landscape phones: Mira beside dialogue.
+ * IMPORTANT: require min-width so portrait + keyboard (height < width)
+ * does NOT match — that was squeezing the sheet into the left 0.42 column.
+ */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {
   :root {
     --nav-h: 56px;
     --mira-fab-w: 96px;
     --mira-fab-h: 110px;
   }
 
-  .mira-overlay {
+  .mira-overlay:not(.mira-overlay-compact) {
     align-items: center;
     padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
   }
 
-  .mira-stage {
+  .mira-stage:not(.mira-stage-compact):not(.mira-stage-chat) {
     width: min(720px, 100%);
     height: calc(100dvh - var(--nav-h) - 12px);
     grid-template-columns: minmax(140px, 0.42fr) minmax(0, 1fr);
@@ -2052,18 +2056,18 @@ html.mira-open .mira-panel-compact {
     gap: 8px;
   }
 
-  .mira-hero {
+  .mira-stage:not(.mira-stage-compact):not(.mira-stage-chat) .mira-hero {
     height: 100%;
     max-height: none;
     place-items: center end;
   }
 
-  .mira-hero-img {
+  .mira-stage:not(.mira-stage-compact):not(.mira-stage-chat) .mira-hero-img {
     max-height: calc(100dvh - var(--nav-h) - 24px);
     max-width: 100%;
   }
 
-  .mira-panel {
+  .mira-stage:not(.mira-stage-compact):not(.mira-stage-chat) .mira-panel {
     margin: 0;
     max-height: calc(100dvh - var(--nav-h) - 20px);
     align-self: center;
@@ -2258,14 +2262,14 @@ html.mira-open .mira-panel-compact {
     font-size: 0.9rem;
   }
 
-  /* Mira dialogue: big side-by-side card */
-  .mira-overlay {
+  /* Mira dialogue: big side-by-side card (not compact/chat sheet) */
+  .mira-overlay:not(.mira-overlay-compact) {
     align-items: center;
     justify-items: center;
     padding: calc(var(--nav-h) + 28px) 24px 28px;
   }
 
-  .mira-stage {
+  .mira-stage:not(.mira-stage-compact):not(.mira-stage-chat) {
     width: min(920px, 100%);
     height: min(640px, calc(100dvh - var(--nav-h) - 56px));
     grid-template-columns: minmax(280px, 0.95fr) minmax(320px, 1.05fr);
@@ -2280,17 +2284,43 @@ html.mira-open .mira-panel-compact {
     backdrop-filter: blur(10px);
   }
 
-  .mira-hero {
+  /* Compact/chat Mira stays a full-width bottom sheet on laptop too */
+  .mira-overlay-compact {
+    align-items: end;
+    justify-items: stretch;
+    padding:
+      max(8px, env(safe-area-inset-top))
+      max(16px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom), var(--kb-inset, 0px))
+      max(16px, env(safe-area-inset-left));
+  }
+
+  .mira-stage-compact,
+  .mira-stage-chat {
+    width: min(560px, 100%);
+    height: auto;
+    max-height: calc(100% - 4px);
+    grid-template-columns: minmax(0, 1fr);
+    background: none;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    justify-self: center;
+  }
+
+  .mira-stage:not(.mira-stage-compact):not(.mira-stage-chat) .mira-hero {
     height: 100%;
     place-items: end center;
   }
 
-  .mira-hero-img {
+  .mira-stage:not(.mira-stage-compact):not(.mira-stage-chat) .mira-hero-img {
     max-height: 100%;
     max-width: 100%;
   }
 
-  .mira-panel {
+  .mira-stage:not(.mira-stage-compact):not(.mira-stage-chat) .mira-panel {
     margin: 0;
     max-height: none;
     height: 100%;
@@ -2327,7 +2357,7 @@ html.mira-open .mira-panel-compact {
     --shell-max: 1180px;
   }
 
-  .mira-stage {
+  .mira-stage:not(.mira-stage-compact):not(.mira-stage-chat) {
     width: min(1000px, 100%);
     height: min(680px, calc(100dvh - var(--nav-h) - 64px));
   }
