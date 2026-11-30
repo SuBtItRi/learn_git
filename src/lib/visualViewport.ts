@@ -1,26 +1,23 @@
-/** Resize Mira overlay vertically for the iOS keyboard.
- *  Never touch width / offsetLeft — that squeezes the UI to the left.
+/** Lift Mira sheet above the keyboard via --kb-inset.
+ *  Overlay stays full-bleed (left/right/width untouched).
  */
 export function bindVisualViewport(): () => void {
   const root = document.documentElement;
 
-  const resetScrollX = () => {
-    if (window.scrollX) window.scrollTo(0, window.scrollY || 0);
-    if (root.scrollLeft) root.scrollLeft = 0;
-    if (document.body?.scrollLeft) document.body.scrollLeft = 0;
-  };
-
   const sync = () => {
     const vv = window.visualViewport;
     if (!vv) {
-      root.style.setProperty('--vv-top', '0px');
-      root.style.setProperty('--vv-height', '100dvh');
+      root.style.setProperty('--kb-inset', '0px');
       return;
     }
 
-    root.style.setProperty('--vv-top', `${Math.max(0, vv.offsetTop)}px`);
-    root.style.setProperty('--vv-height', `${vv.height}px`);
-    resetScrollX();
+    // How much of the layout viewport is covered below the visible area
+    const covered = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    root.style.setProperty('--kb-inset', `${covered}px`);
+
+    if (window.scrollX) window.scrollTo(0, window.scrollY || 0);
+    if (root.scrollLeft) root.scrollLeft = 0;
+    if (document.body?.scrollLeft) document.body.scrollLeft = 0;
   };
 
   sync();
@@ -30,12 +27,12 @@ export function bindVisualViewport(): () => void {
   vv.addEventListener('resize', sync);
   vv.addEventListener('scroll', sync);
   window.addEventListener('orientationchange', sync);
-  window.addEventListener('scroll', resetScrollX, { passive: true });
+  window.addEventListener('resize', sync);
 
   return () => {
     vv.removeEventListener('resize', sync);
     vv.removeEventListener('scroll', sync);
     window.removeEventListener('orientationchange', sync);
-    window.removeEventListener('scroll', resetScrollX);
+    window.removeEventListener('resize', sync);
   };
 }

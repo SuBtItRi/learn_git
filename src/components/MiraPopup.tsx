@@ -383,12 +383,6 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
       window.scrollTo(0, 0);
       document.documentElement.scrollLeft = 0;
       document.body.scrollLeft = 0;
-      // Undo any residual iOS focus-zoom scale if it slipped through
-      const vv = window.visualViewport;
-      if (vv && Math.abs(vv.scale - 1) > 0.01) {
-        document.documentElement.style.setProperty('--vv-top', `${Math.max(0, vv.offsetTop)}px`);
-        document.documentElement.style.setProperty('--vv-height', `${vv.height}px`);
-      }
     };
     reset();
     requestAnimationFrame(reset);
@@ -491,13 +485,21 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
                   className="mira-chat-input"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  onFocus={lockKeyboardScroll}
+                  onFocus={(e) => {
+                    // Drop readonly after focus — reduces iOS focus-zoom pan
+                    e.currentTarget.removeAttribute('readonly');
+                    lockKeyboardScroll();
+                  }}
+                  onBlur={(e) => {
+                    e.currentTarget.setAttribute('readonly', 'true');
+                  }}
                   placeholder="Напиши Мире…"
                   maxLength={280}
                   enterKeyHint="send"
                   autoComplete="off"
                   autoCorrect="off"
                   spellCheck={false}
+                  readOnly
                   disabled={chatThinking}
                 />
                 <button
