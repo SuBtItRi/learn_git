@@ -93,7 +93,15 @@ body,
 #root {
   min-height: 100%;
   max-width: 100%;
-  overflow-x: clip;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+
+/* iOS keyboard/zoom can shift visualViewport — keep chrome pinned */
+html {
+  --vv-left: 0px;
+  --vv-top: 0px;
+  --vv-height: 100dvh;
 }
 
 body {
@@ -384,12 +392,12 @@ button {
 
 .bottom-nav {
   position: fixed;
-  left: 0;
-  right: 0;
+  left: var(--vv-left, 0px);
+  right: auto;
   bottom: 0;
   transform: none;
   width: 100%;
-  max-width: 100%;
+  max-width: 100vw;
   height: calc(var(--nav-h) + env(safe-area-inset-bottom));
   padding:
     8px max(12px, env(safe-area-inset-right))
@@ -1179,6 +1187,8 @@ button {
   border: 1.5px solid var(--line);
   padding: 0 14px;
   background: var(--input-bg);
+  /* ≥16px prevents iOS zoom+horizontal pan on focus */
+  font-size: 16px;
 }
 
 .feedback {
@@ -1249,7 +1259,7 @@ button {
   background: var(--code-bg);
   color: var(--code-ink);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.88rem;
+  font-size: 16px;
   line-height: 1.45;
   resize: vertical;
 }
@@ -1372,29 +1382,37 @@ button {
 /* —— Mira always-on dialogue popup —— */
 .mira-overlay {
   position: fixed;
-  inset: 0;
+  top: var(--vv-top, 0px);
+  left: var(--vv-left, 0px);
+  width: 100%;
+  max-width: 100vw;
+  height: var(--vv-height, 100dvh);
   z-index: 80;
   display: grid;
   align-items: end;
-  justify-items: center;
+  justify-items: stretch;
   padding:
     max(8px, env(safe-area-inset-top))
-    max(8px, env(safe-area-inset-right))
-    calc(var(--nav-h) + env(safe-area-inset-bottom))
-    max(8px, env(safe-area-inset-left));
+    max(10px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
   background: var(--overlay);
   backdrop-filter: blur(3px);
   overflow: hidden;
+  box-sizing: border-box;
 }
 
 .mira-stage {
-  width: min(var(--shell-max), 100%);
+  width: 100%;
+  max-width: 100%;
   max-height: 100%;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   align-items: end;
   pointer-events: none;
   min-height: 0;
+  min-width: 0;
+  justify-self: stretch;
 }
 
 .mira-hero {
@@ -1637,12 +1655,15 @@ button {
 
 .mira-chat-input {
   width: 100%;
+  min-width: 0;
   border: 1.5px solid var(--line);
   border-radius: 14px;
   padding: 10px 12px;
   background: var(--input-bg);
   color: var(--ink);
-  font: inherit;
+  font-family: inherit;
+  font-size: 16px; /* stop iOS focus-zoom which shifts the page sideways */
+  line-height: 1.35;
 }
 
 .mira-chat-send {
@@ -1747,9 +1768,12 @@ button {
   position: fixed;
   right: max(var(--mira-fab-gap), env(safe-area-inset-right));
   bottom: calc(var(--nav-h) + var(--mira-fab-gap) + env(safe-area-inset-bottom));
+  left: auto;
   z-index: 70;
   width: var(--mira-fab-size);
   height: var(--mira-fab-size);
+  /* Keep FAB in layout viewport even if visualViewport pans */
+  margin-right: calc(-1 * var(--vv-left, 0px));
   padding: 0;
   border: none;
   border-radius: 50%;

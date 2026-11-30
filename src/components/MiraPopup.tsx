@@ -458,8 +458,16 @@ export function MiraPopup({ progress, user, onRename, onSetGender, onMetMira }: 
                   className="mira-chat-input"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
+                  onFocus={() => {
+                    // Undo iOS horizontal pan when focusing the field
+                    window.scrollTo(0, 0);
+                    document.documentElement.scrollLeft = 0;
+                    document.body.scrollLeft = 0;
+                  }}
                   placeholder="Напиши Мире…"
                   maxLength={280}
+                  enterKeyHint="send"
+                  autoComplete="off"
                   disabled={chatThinking}
                 />
                 <button
