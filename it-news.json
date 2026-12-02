@@ -1,0 +1,85 @@
+{
+  "updatedAt": "2026-12-02T06:00:19.598Z",
+  "items": [
+    {
+      "id": "https://habr.com/ru/companies/flant/articles/1112566/",
+      "title": "Собрал homelab-GPU-кластер с Full-Mesh-сетью 25 Гбит/с и Nextcloud на S3",
+      "text": "Как сделать домашний Kubernetes-кластер по-настоящему отказоустойчивым, не покупая энтерпрайз-свитч и не привязывая поды к локальным дискам конкретного узла? Собрал Full-Mesh-топологию на 25 Гбит/с напрямую между узлами,",
+      "url": "https://habr.com/ru/companies/flant/articles/1112566/?utm_campaign=1112566&utm_source=habrahabr&utm_medium=rss",
+      "source": "Хабр",
+      "publishedAt": "2026-12-01 05:44:24"
+    },
+    {
+      "id": "https://habr.com/ru/companies/otus/articles/1110884/",
+      "title": "[Перевод] Как ведущие ИИ‑лаборатории объединяют знания RL‑экспертов в одной модели: разбираем MOPD",
+      "text": "Когда одну языковую модель обучают сразу для нескольких областей задач, прогресс в математике или программировании может сопровождаться просадкой в других навыках. MOPD решает эту проблему через объединение знаний специа",
+      "url": "https://habr.com/ru/companies/otus/articles/1110884/?utm_campaign=1110884&utm_source=habrahabr&utm_medium=rss",
+      "source": "Хабр",
+      "publishedAt": "2026-12-01 05:20:48"
+    },
+    {
+      "id": "https://habr.com/ru/articles/1113968/",
+      "title": "Вайбкодинг для самых маленьких. Часть 2: Как заставить ИИ-агента следовать правилам",
+      "text": "Как сделать так, чтобы ИИ-агент следовал требованиям, не забывал о договорённостях и не терял контекст в процессе разработки? В этой статье разберём Spec-Driven Development (SDD), посмотрим, как устроены GitHub Spec Kit ",
+      "url": "https://habr.com/ru/articles/1113968/?utm_campaign=1113968&utm_source=habrahabr&utm_medium=rss",
+      "source": "Хабр",
+      "publishedAt": "2026-12-01 05:00:47"
+    },
+    {
+      "id": "https://habr.com/ru/companies/haulmont/articles/1113152/",
+      "title": "Проблема операционной устойчивости. Зачем агентам оркестратор?",
+      "text": "Традиционное программное обеспечение хорошо и надежно позволяет автоматизировать предсказуемые процессы. Но мир меняется, он становится все более сложным, все менее предсказуемым и хаотичным. На протяжении десятилетий пр",
+      "url": "https://habr.com/ru/companies/haulmont/articles/1113152/?utm_campaign=1113152&utm_source=habrahabr&utm_medium=rss",
+      "source": "Хабр",
+      "publishedAt": "2026-12-01 04:39:16"
+    },
+    {
+      "id": "https://habr.com/ru/articles/1113484/",
+      "title": "Продвинутый SystemVerilog: строить микроархитектурные блоки и писать тестовое окружение студент должен параллельно",
+      "text": "На днях увидел интересную структурную ошибку в планировании учебного курса по продвинутому SystemVerilog и микроархитектуре аппаратных блоков. Курс построен вокруг разбора трех примеров проектирования блока, с повышением",
+      "url": "https://habr.com/ru/articles/1113484/?utm_campaign=1113484&utm_source=habrahabr&utm_medium=rss",
+      "source": "Хабр",
+      "publishedAt": "2026-12-01 04:25:14"
+    },
+    {
+      "id": "https://habr.com/ru/companies/cosmo-connect/articles/1114298/",
+      "title": "Заработай! Как превратить спутниковую антенну в источник дополнительного дохода и заработать на подключении соседей?",
+      "text": "Многие из тех, кто подключал интернет на даче, в загородном доме, деревне, наверняка задумывались о том, что было бы неплохо разделить расходы с соседями, разрешив им пользоваться своим каналом связи. Но тут возникает це",
+      "url": "https://habr.com/ru/companies/cosmo-connect/articles/1114298/?utm_campaign=1114298&utm_source=habrahabr&utm_medium=rss",
+      "source": "Хабр",
+      "publishedAt": "2026-12-01 04:07:43"
+    },
+    {
+      "id": "https://habr.com/ru/articles/1114326/",
+      "title": "Anthropic объявила о найденном с помощью Claude методе атаки на ML-KEM и ML-DSA",
+      "text": "Anthropic обнаружила уязвимость в системе шифрования ML-KEM , рассчитанной на защиту от квантовых компьютеров ( cirg.org , github ). Эту технологию используют для защиты данных такие организации, как Amazon, Signal и Аге",
+      "url": "https://habr.com/ru/articles/1114326/?utm_campaign=1114326&utm_source=habrahabr&utm_medium=rss",
+      "source": "Хабр",
+      "publishedAt": "2026-12-01 02:40:34"
+    },
+    {
+      "id": "https://habr.com/ru/articles/1113988/",
+      "title": "Ведущий разработчик Эммануэле Басси покидает GNOME",
+      "text": "Один из ведущих разработчиков GNOME Эммануэль Басси сообщил, что принял решение прекратить работу над GNOME. В качестве основных причин Басси указал выгорание, свою общую усталость от нынешних трендов в процессе разработ",
+      "url": "https://habr.com/ru/articles/1113988/?utm_campaign=1113988&utm_source=habrahabr&utm_medium=rss",
+      "source": "Хабр",
+      "publishedAt": "2026-12-01 02:31:20"
+    },
+    {
+      "id": "https://habr.com/ru/articles/1113970/",
+      "title": "Раскрыта уязвимость NFS2ROOT в сервере NFS (nfsd) ядра Linux для удалённого получения root без аутентификации",
+      "text": "Исследователи по ИБ из OpenSec раскрыли информацию об уязвимости NFS2ROOT ( CVE-2026-99362 ) в сервере NFS (nfsd), входящем в состав ядра Linux. Уязвимость позволяет без прохождения аутентификации удалённо добиться выпол",
+      "url": "https://habr.com/ru/articles/1113970/?utm_campaign=1113970&utm_source=habrahabr&utm_medium=rss",
+      "source": "Хабр",
+      "publishedAt": "2026-12-01 02:17:29"
+    },
+    {
+      "id": "https://habr.com/ru/articles/1114086/",
+      "title": "Выпуск 4MLinux 53.0",
+      "text": "30 ноября 2026 года разработчик Збигнев Конояцкий (Zbigniew Konojacki) объявил о выходе стабильной версии проекта 4MLinux 53.0 . Это дистрибутив GNU/Linux с использованием облегчённой графической среды JWM (Joe's Window ",
+      "url": "https://habr.com/ru/articles/1114086/?utm_campaign=1114086&utm_source=habrahabr&utm_medium=rss",
+      "source": "Хабр",
+      "publishedAt": "2026-12-01 02:12:30"
+    }
+  ]
+}
